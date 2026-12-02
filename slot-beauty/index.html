@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>幸运女神 SLOT · 幸运转盘</title>
+<style>
+  :root{
+    --cell: 150px;          /* 单格高度，JS 会按屏宽调整 */
+    --gold: #f5c542;
+    --gold-deep: #b8860b;
+    --neon-pink: #ff4d8d;
+    --neon-purple: #a855f7;
+    --bg-deep: #14081f;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #3b1060 0%, transparent 60%),
+      radial-gradient(900px 500px at 85% 110%, #4a0f3a 0%, transparent 55%),
+      var(--bg-deep);
+    color:#ffe9b3;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:16px; overflow-x:hidden;
+  }
+
+  .stage{ display:flex; align-items:flex-end; gap:0; position:relative; }
+
+  /* ============ 机身 ============ */
+  .machine{
+    position:relative;
+    width:min(560px, 94vw);
+    background:linear-gradient(180deg,#2a1240 0%, #1d0b30 100%);
+    border:4px solid var(--gold);
+    border-radius:26px;
+    box-shadow:
+      0 0 0 3px #5c3a00 inset,
+      0 0 34px rgba(245,197,66,.28),
+      0 24px 60px rgba(0,0,0,.6);
+    padding:18px 18px 22px;
+  }
+
+  /* 顶部跑马灯招牌 */
+  .marquee{
+    text-align:center;
+    padding:10px 0 14px;
+  }
+  .marquee h1{
+    font-size:clamp(24px,5.6vw,34px);
+    letter-spacing:4px;
+    font-weight:900;
+    background:linear-gradient(180deg,#fff3c4 0%, var(--gold) 45%, #c47b10 80%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 12px rgba(245,197,66,.55));
+  }
+  .marquee .sub{
+    margin-top:4px; font-size:12px; letter-spacing:6px; color:#d9a7ff;
+    text-shadow:0 0 10px rgba(168,85,247,.8);
+  }
+  .bulbs{ display:flex; justify-content:center; gap:10px; margin-top:8px; }
+  .bulbs i{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 8px 2px rgba(245,197,66,.9);
+    animation:blink 1s infinite steps(1);
+  }
+  .bulbs i:nth-child(2n){ animation-delay:.5s; background:var(--neon-pink); box-shadow:0 0 8px 2px rgba(255,77,141,.9); }
+  @keyframes blink{ 0%{opacity:1} 50%{opacity:.25} 100%{opacity:1} }
+
+  .mute-btn{
+    position:absolute; top:14px; right:14px; z-index:5;
+    width:34px; height:34px; border-radius:50%;
+    border:2px solid var(--gold); background:rgba(0,0,0,.35);
+    color:var(--gold); font-size:15px; cursor:pointer; line-height:1;
+    transition:transform .15s;
+  }
+  .mute-btn:hover{ transform:scale(1.1); }
+
+  /* ============ 转轮窗口 ============ */
+  .reels-frame{
+    position:relative;
+    background:linear-gradient(180deg,#0d0616,#170a26);
+    border:3px solid var(--gold-deep);
+    border-radius:16px;
+    padding:10px;
+    box-shadow:0 0 0 2px #000 inset, 0 0 22px rgba(168,85,247,.25) inset;
+  }
+  .reels{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  }
+  .reel{
+    position:relative;
+    height:calc(var(--cell) * 3);
+    overflow:hidden;
+    border-radius:10px;
+    background:linear-gradient(180deg,#241238,#120820);
+    box-shadow:0 0 0 2px rgba(245,197,66,.35) inset;
+  }
+  /* 上下渐隐遮罩 */
+  .reel::before, .reel::after{
+    content:""; position:absolute; left:0; right:0; height:calc(var(--cell) * .85);
+    z-index:3; pointer-events:none;
+  }
+  .reel::before{ top:0; background:linear-gradient(180deg, rgba(13,6,22,.96), transparent); }
+  .reel::after{ bottom:0; background:linear-gradient(0deg, rgba(13,6,22,.96), transparent); }
+
+  .strip{ position:absolute; left:0; right:0; top:0; will-change:transform; }
+  .strip.blur{ filter:blur(7px) brightness(1.06); }
+
+  .cell{
+    height:var(--cell);
+    display:flex; align-items:center; justify-content:center;
+    padding:6px;
+  }
+  .cell .pic{
+    width:100%; height:100%;
+    border-radius:9px; overflow:hidden; position:relative;
+    background:linear-gradient(160deg,var(--c1,#6d28d9),var(--c2,#db2777));
+    box-shadow:0 2px 8px rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cell .pic img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    user-select:none; -webkit-user-drag:none;
+  }
+  .cell .pic .fallback{ font-size:calc(var(--cell) * .42); }
+
+  /* 中线奖线 */
+  .payline{
+    position:absolute; left:2px; right:2px;
+    top:50%; height:0; z-index:4; pointer-events:none;
+    transform:translateY(-50%);
+  }
+  .payline::before{
+    content:""; position:absolute; left:0; right:0; top:-2px; height:4px;
+    background:linear-gradient(90deg, transparent, var(--neon-pink) 12%, var(--neon-pink) 88%, transparent);
+    box-shadow:0 0 12px 2px rgba(255,77,141,.75);
+    opacity:.85;
+  }
+  .payline .pl-tag{
+    position:absolute; top:-13px;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--neon-pink); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:900;
+    box-shadow:0 0 10px rgba(255,77,141,.9);
+  }
+  .payline .pl-tag.l{ left:-8px; } .payline .pl-tag.r{ right:-8px; }
+
+  /* 获胜格子高亮 */
+  .reel .cell.win-flash .pic{ animation:winGlow .5s infinite alternate; }
+  @keyframes winGlow{
+    from{ box-shadow:0 0 6px 2px rgba(245,197,66,.6); }
+    to  { box-shadow:0 0 22px 8px rgba(245,197,66,.95); }
+  }
+
+  /* 消息横幅 */
+  .message{
+    min-height:44px; margin-top:12px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:12px;
+    background:rgba(0,0,0,.35);
+    border:1px dashed rgba(245,197,66,.4);
+    font-size:16px; font-weight:700; letter-spacing:1px;
+    transition:all .25s;
+  }
+  .message.win{
+    background:linear-gradient(90deg,#7a1226,#a855f7,#7a1226);
+    border:1px solid var(--gold);
+    color:#fff;
+    text-shadow:0 0 10px rgba(255,255,255,.6);
+    animation:msgPop .4s;
+  }
+  .message.jackpot{
+    font-size:19px;
+    background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);
+    color:#4a2800;
+    border:2px solid #fff3c4;
+    animation:msgPop .4s, msgShine 1.2s infinite alternate;
+  }
+  @keyframes msgPop{ from{ transform:scale(.85); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  @keyframes msgShine{ from{ filter:brightness(1);} to{ filter:brightness(1.25);} }
+  .message.anticipate{ color:#7dd3fc; border-color:#7dd3fc; text-shadow:0 0 10px rgba(125,211,252,.7); }
+
+  /* ============ 控制台 ============ */
+  .console{
+    margin-top:14px;
+    display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center;
+  }
+  .stat{
+    background:rgba(0,0,0,.35); border:1px solid rgba(245,197,66,.35);
+    border-radius:12px; padding:8px 10px; text-align:center;
+  }
+  .stat .label{ font-size:11px; letter-spacing:2px; color:#c9a7ff; }
+  .stat .value{
+    font-size:clamp(17px,4vw,22px); font-weight:900; color:var(--gold);
+    text-shadow:0 0 8px rgba(245,197,66,.5);
+    font-variant-numeric:tabular-nums;
+  }
+  .stat.balance.shake{ animation:shake .4s; border-color:#ef4444; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  .chips{ display:flex; gap:6px; justify-content:center; }
+  .chip{
+    width:44px; height:44px; border-radius:50%;
+    border:3px dashed rgba(255,255,255,.55);
+    background:radial-gradient(circle at 35% 30%, #ff7aa2, #c81e5a 70%);
+    color:#fff; font-weight:900; font-size:14px; cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.5), 0 0 0 2px #7a0f38 inset;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .chip:nth-child(2){ background:radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1 70%); box-shadow:0 3px 8px rgba(0,0,0,.5), 0 0 0 2px #075985 inset; }
+  .chip:nth-child(3){ background:radial-gradient(circle at 35% 30%, #fde68a, #b45309 70%); box-shadow:0 3px 8px rgba(0,0,0,.5), 0 0 0 2px #92400e inset; }
+  .chip.active{
+    transform:translateY(-5px) scale(1.08);
+    box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 14px 3px rgba(255,255,255,.55);
+    border-style:solid;
+  }
+
+  .spin-btn{
+    grid-column:1 / -1;
+    margin-top:4px;
+    height:56px; border:none; border-radius:14px; cursor:pointer;
+    font-size:21px; font-weight:900; letter-spacing:6px;
+    color:#4a2800;
+    background:linear-gradient(180deg,#ffe08a 0%, var(--gold) 50%, #c47b10 100%);
+    box-shadow:0 5px 0 #7a5200, 0 8px 20px rgba(245,197,66,.35);
+    transition:transform .08s, box-shadow .08s, filter .2s;
+  }
+  .spin-btn:hover{ filter:brightness(1.06); }
+  .spin-btn:active, .spin-btn.pressed{ transform:translateY(4px); box-shadow:0 1px 0 #7a5200; }
+  .spin-btn:disabled{
+    filter:grayscale(.5) brightness(.75); cursor:not-allowed;
+    transform:none; box-shadow:0 5px 0 #4a3a10;
+  }
+
+  .reset-btn{
+    margin-top:10px; width:100%; display:none;
+    padding:9px; border-radius:10px; cursor:pointer;
+    border:1px solid var(--neon-pink); color:#ffb3cd;
+    background:rgba(255,77,141,.12); font-size:14px; letter-spacing:2px;
+  }
+  .reset-btn.show{ display:block; animation:msgPop .3s; }
+
+  /* ============ 赔率表 ============ */
+  .paytable{
+    margin-top:14px;
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  }
+  .paytable .pt-item{
+    font-size:12px; padding:5px 12px; border-radius:999px;
+    background:rgba(0,0,0,.3); border:1px solid rgba(168,85,247,.45);
+    color:#d9c2ff; letter-spacing:1px;
+  }
+  .paytable .pt-item b{ color:var(--gold); }
+
+  /* ============ 拉杆 ============ */
+  .lever-area{
+    position:relative;
+    width:74px; height:300px;
+    flex:none; margin-left:6px;
+  }
+  .lever-rail{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:52px; height:88px;
+    background:linear-gradient(180deg,#3a3f4b,#171a21);
+    border:3px solid #565d6d; border-radius:12px;
+    box-shadow:0 6px 14px rgba(0,0,0,.55);
+  }
+  .lever-rail::before{ content:"SLOT"; position:absolute; bottom:8px; left:0; right:0; text-align:center;
+    font-size:10px; letter-spacing:3px; color:#8b93a5; font-weight:700; }
+  .lever-arm{
+    position:absolute; bottom:70px; left:50%;
+    width:12px; height:190px;
+    transform-origin:50% 100%;
+    transform:translateX(-50%) rotate(0deg);
+    transition:transform .45s cubic-bezier(.5,-0.3,.4,1.4);
+    cursor:pointer; z-index:2;
+  }
+  .lever-arm .stick{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:12px; height:170px; border-radius:6px;
+    background:linear-gradient(90deg,#9aa3b2,#e6ebf2 45%,#6b7280);
+    box-shadow:0 0 8px rgba(255,255,255,.25);
+  }
+  .lever-arm .knob{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+    width:44px; height:44px; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #ff8fb1, var(--neon-pink) 55%, #99104a);
+    box-shadow:0 4px 12px rgba(0,0,0,.5), 0 0 16px rgba(255,77,141,.65);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+  }
+  .lever-area.pulled .lever-arm{ transform:translateX(-50%) rotate(150deg); }
+
+  /* ============ 加载遮罩 ============ */
+  .loader{
+    position:fixed; inset:0; z-index:50;
+    background:rgba(10,4,18,.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+    transition:opacity .5s; 
+  }
+  .loader.hide{ opacity:0; pointer-events:none; }
+  .loader .tips{ font-size:17px; letter-spacing:3px; color:#ffd6e7; animation:blink 1.2s infinite; }
+  .loader .bar{ width:220px; height:8px; border-radius:99px; background:#2b1745; overflow:hidden; }
+  .loader .bar i{ display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,var(--neon-pink),var(--gold)); transition:width .3s; }
+  .loader .pct{ font-size:12px; color:#a78bca; }
+
+  /* ============ 彩带画布 ============ */
+  #confetti{ position:fixed; inset:0; z-index:40; pointer-events:none; }
+
+  @media (max-width:640px){
+    :root{ --cell: clamp(84px, 26vw, 118px); }
+    .machine{ padding:12px 12px 16px; border-radius:20px; }
+    .lever-area{ width:52px; height:230px; }
+    .lever-arm{ height:150px; }
+    .lever-arm .stick{ height:130px; }
+    .lever-arm .knob{ width:36px; height:36px; font-size:15px; }
+    .lever-rail{ width:40px; height:70px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="machine">
+    <button class="mute-btn" id="muteBtn" title="音效开关">🔊</button>
+
+    <div class="marquee">
+      <h1>✨ 幸运女神 SLOT ✨</h1>
+      <div class="sub">LUCKY GODDESS · 转出你的好运</div>
+      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="reels-frame">
+      <div class="reels">
+        <div class="reel"><div class="strip" id="strip0"></div></div>
+        <div class="reel"><div class="strip" id="strip1"></div></div>
+        <div class="reel"><div class="strip" id="strip2"></div></div>
+      </div>
+      <div class="payline">
+        <span class="pl-tag l">▶</span>
+        <span class="pl-tag r">◀</span>
+      </div>
+    </div>
+
+    <div class="message" id="message">点击 SPIN 或拉动右侧拉杆，试试今日手气 ✨</div>
+
+    <div class="console">
+      <div class="stat balance" id="balanceBox">
+        <div class="label">余额 CHIPS</div>
+        <div class="value" id="balanceVal">200</div>
+      </div>
+      <div>
+        <div class="label" style="text-align:center;font-size:11px;letter-spacing:2px;color:#c9a7ff;margin-bottom:6px;">BET · 注额</div>
+        <div class="chips" id="chips">
+          <button class="chip" data-bet="10">10</button>
+          <button class="chip active" data-bet="20">20</button>
+          <button class="chip" data-bet="50">50</button>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="label">本局赢取 WIN</div>
+        <div class="value" id="winVal">0</div>
+      </div>
+      <button class="spin-btn" id="spinBtn">SPIN · 旋转</button>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">筹码输光了？点击领取 200 筹码重新开始</button>
+
+    <div class="paytable">
+      <span class="pt-item">三连同图 <b>×30</b></span>
+      <span class="pt-item">两连同图 <b>×2</b></span>
+      <span class="pt-item">空手而归 <b>下次必出？</b></span>
+    </div>
+  </div>
+
+  <div class="lever-area" id="leverArea" title="拉我！">
+    <div class="lever-arm" id="leverArm">
+      <div class="stick"></div>
+      <div class="knob">🎰</div>
+    </div>
+    <div class="lever-rail"></div>
+  </div>
+</div>
+
+<div class="loader" id="loader">
+  <div class="tips">✨ 滚轮准备中 …</div>
+  <div class="bar"><i id="loadBar"></i></div>
+  <div class="pct" id="loadPct">0%</div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* =========================================================
+ * 幸运女神 SLOT —— 原生 JS 转盘小游戏
+ * ========================================================= */
+
+/* ---------- 6 位女神人设（AI 生成头像） ---------- */
+const SYMBOLS = [
+  { name:'红衣女神', emoji:'💃', c1:'#7f1d3a', c2:'#ef4444',
+    prompt:'elegant fashion model in red silk evening gown, diamond earrings, warm rim lighting, luxury magazine cover portrait, studio photography' },
+  { name:'金色女神', emoji:'👑', c1:'#92400e', c2:'#f59e0b',
+    prompt:'fashion model with golden blonde updo hair, satin gown, golden studio lighting, high-end magazine cover portrait style' },
+  { name:'旗袍雅韵', emoji:'🏮', c1:'#7f1d1d', c2:'#e11d48',
+    prompt:'model wearing traditional red qipao cheongsam dress, jade earrings, elegant posture, vintage oriental aesthetics studio portrait' },
+  { name:'运动女孩', emoji:'🎾', c1:'#065f46', c2:'#22d3ee',
+    prompt:'young tennis athlete portrait, high ponytail, sportswear, bright fresh studio lighting, energetic smile, sports commercial photography' },
+  { name:'复古明星', emoji:'🎬', c1:'#4c1d95', c2:'#c084fc',
+    prompt:'1950s classic cinema star style portrait, retro finger wave hairstyle, red lips, pearl necklace, vintage glamour studio photography' },
+  { name:'霓虹女王', emoji:'🌃', c1:'#1e3a8a', c2:'#a855f7',
+    prompt:'futuristic portrait with neon pink and blue rim lighting, glowing artistic makeup, night city bokeh background, sci-fi editorial photography' },
+];
+const imgUrl = s => `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(s.prompt)}&image_size=square`;
+
+/* ---------- 常量 ---------- */
+const CYCLE = SYMBOLS.length;        // 一圈 6 格
+const REPEAT = [5,0,1,2,3,4,5,0,1];  // 实际渲染的格子（含首尾克隆）
+const SPIN_V = 22;                   // 匀速转速：格/秒
+const ACCEL_T = 0.28;                // 加速时长
+const STOP_BASE = 15;                // 停轮减速区最短距离（格）
+const STOP_T = 1.05;                 // 单轮减速时长
+
+/* ---------- 安全存储（file:// 下部分浏览器禁用 localStorage） ---------- */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+};
+
+/* ---------- 状态 ---------- */
+let balance = +(store.get('slot_beauty_balance') ?? 200);
+let bet = 20;
+let spinning = false;
+let muted = false;
+let cellsH = 150;
+
+const strips = [0,1,2].map(i => document.getElementById('strip'+i));
+const reels = [0,1,2].map(() => ({ p: Math.floor(Math.random()*CYCLE), mode:'idle', v:0, t0:0, p0:0, target:0, stopAt:0, symbol:0 }));
+const el = id => document.getElementById(id);
+const msgEl = el('message'), spinBtn = el('spinBtn'), winVal = el('winVal'),
+      balanceVal = el('balanceVal'), balanceBox = el('balanceBox');
+
+const LOSE_LINES = [
+  '差一点点！好运正在赶来的路上 ✨',
+  '月老手滑了，再转一次！🌙',
+  '缘分未到，继续旋转 💫',
+  '哎呀，就差一张牌 🍀',
+  '别灰心，下一转就是心动时刻 💘',
+];
+
+/* ---------- 渲染转轮条 ---------- */
+function buildStrips(){
+  strips.forEach((strip, r) => {
+    strip.innerHTML = '';
+    REPEAT.forEach(idx => {
+      const s = SYMBOLS[idx];
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.sym = idx;
+      cell.innerHTML = `<div class="pic" style="--c1:${s.c1};--c2:${s.c2}">
+          <img alt="${s.name}" draggable="false">
+          <span class="fallback" style="display:none">${s.emoji}</span>
+        </div>`;
+      const img = cell.querySelector('img');
+      img.src = imgUrl(s);
+      strip.appendChild(cell);
+    });
+  });
+}
+
+/* ---------- 加载头像 ---------- */
+function preload(){
+  const imgs = [...document.querySelectorAll('.cell img')];
+  let done = 0;
+  const bar = el('loadBar'), pct = el('loadPct');
+  return new Promise(resolve => {
+    const finish = () => { el('loader').classList.add('hide'); resolve(); };
+    const tick = () => {
+      done++;
+      const ratio = done / imgs.length;
+      bar.style.width = (ratio*100) + '%';
+      pct.textContent = Math.round(ratio*100) + '%';
+      if (done === imgs.length) setTimeout(finish, 250);
+    };
+    imgs.forEach(img => {
+      if (img.complete && img.naturalWidth) return tick();
+      img.onload = tick;
+      img.onerror = () => {   // 生成失败 → 显示 emoji 占位
+        img.style.display = 'none';
+        img.parentElement.querySelector('.fallback').style.display = '';
+        tick();
+      };
+    });
+    setTimeout(finish, 20000);  // 兜底：20s 强制进入
+  });
+}
+
+/* ---------- 尺寸自适应 ---------- */
+function fitCells(){
+  cellsH = strips[0].firstElementChild.getBoundingClientRect().height || 150;
+  applyTransform(0); applyTransform(1); applyTransform(2);
+}
+function applyTransform(r){
+  const m = ((reels[r].p % CYCLE) + CYCLE) % CYCLE;
+  strips[r].style.transform = `translateY(${-m * cellsH}px)`;
+}
+window.addEventListener('resize', fitCells);
+
+/* ---------- 音效（WebAudio，无外部文件） ---------- */
+let actx = null;
+function sfx(type){
+  if (muted) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const beep = (freq, t0, dur, type='sine', vol=.16) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now + t0);
+      g.gain.exponentialRampToValueAtTime(.001, now + t0 + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(now + t0); o.stop(now + t0 + dur + .02);
+    };
+    if (type === 'tick')   beep(920, 0, .04, 'square', .045);
+    if (type === 'thunk'){ beep(150, 0, .14, 'sine', .3); beep(90, .01, .16, 'triangle', .22); }
+    if (type === 'win')    [523,659,784,1047].forEach((f,i)=>beep(f, i*.09, .22, 'triangle', .2));
+    if (type === 'jackpot')[523,659,784,1047,1319,1568].forEach((f,i)=>beep(f, i*.11, .3, 'triangle', .22));
+    if (type === 'pull')   beep(320, 0, .1, 'sawtooth', .1);
+  }catch(e){}
+}
+el('muteBtn').addEventListener('click', e => {
+  muted = !muted;
+  e.currentTarget.textContent = muted ? '🔇' : '🔊';
+});
+
+/* ---------- 主循环 ---------- */
+let lastT = 0, rafId = null, lastTickCell = [0,0,0];
+function loop(t){
+  const dt = Math.min((t - lastT) / 1000, .05); lastT = t;
+  const now = t / 1000;
+
+  reels.forEach((rl, r) => {
+    if (rl.mode === 'accel'){
+      rl.v = Math.min(SPIN_V, rl.v + SPIN_V/ACCEL_T*dt);
+      rl.p += rl.v * dt;
+      if (rl.v >= SPIN_V) rl.mode = 'spin';
+    }
+    else if (rl.mode === 'spin'){
+      rl.p += rl.v * dt;
+      if (now >= rl.stopAt){
+        rl.mode = 'stopping';
+        rl.p0 = rl.p;
+        // 选定结果并计算减速目标位置
+        const sym = rl.pendingSymbol ?? Math.floor(Math.random()*CYCLE);
+        rl.symbol = sym;
+        let target = rl.p + STOP_BASE;
+        const rem = ((sym - target) % CYCLE + CYCLE) % CYCLE;
+        target += rem;
+        rl.target = target;
+        rl.t0 = now;
+      }
+    }
+    else if (rl.mode === 'stopping'){
+      const k = Math.min((now - rl.t0) / STOP_T, 1);
+      const e = easeOutBack(k);
+      rl.p = rl.p0 + (rl.target - rl.p0) * e;
+      if (k >= 1){
+        rl.p = rl.target;
+        rl.mode = 'idle';
+        rl.v = 0;
+        onReelStop(r);
+      }
+    }
+    applyTransform(r);
+
+    // 转动音 + 动感模糊
+    const cellNow = Math.floor(rl.p);
+    if ((rl.mode === 'spin' || rl.mode === 'accel') && cellNow !== lastTickCell[r]){
+      lastTickCell[r] = cellNow;
+      if (cellNow % 2 === 0) sfx('tick');
+    }
+    strips[r].classList.toggle('blur', rl.v > 9);
+  });
+
+  if (spinning || reels.some(rl => rl.mode !== 'idle')) rafId = requestAnimationFrame(loop);
+}
+const easeOutBack = t => { const c1=1.1, c3=c1+1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
+
+function onReelStop(r){
+  sfx('thunk');
+  if (r === 1 && reels[0].symbol === reels[1].symbol){
+    // 前两轮相同 → 第三轮加时制造悬念
+    const third = reels[2];
+    if (third.mode === 'spin'){
+      third.stopAt += 1.6;
+      msgEl.textContent = '👀 前两轮连线！第三轮揭晓时刻…';
+      msgEl.className = 'message anticipate';
+    }
+  }
+  if (reels.every(rl => rl.mode === 'idle')) settle();
+}
+
+/* ---------- 开转 ---------- */
+function spin(){
+  if (spinning) return;
+  if (balance < bet){
+    balanceBox.classList.remove('shake'); void balanceBox.offsetWidth;
+    balanceBox.classList.add('shake');
+    msgEl.textContent = '筹码不足啦 😢 点下方按钮领取补给';
+    msgEl.className = 'message';
+    el('resetBtn').classList.toggle('show', balance < 10);
+    return;
+  }
+  spinning = true;
+  balance -= bet;
+  saveBalance();
+  winVal.textContent = '0';
+  msgEl.textContent = '转动中… 转轮洗牌中 🎰';
+  msgEl.className = 'message';
+  spinBtn.disabled = true;
+  document.querySelectorAll('.cell.win-flash').forEach(c => c.classList.remove('win-flash'));
+  sfx('pull');
+
+  const now = performance.now() / 1000;
+  reels.forEach((rl, r) => {
+    rl.mode = 'accel'; rl.v = 0;
+    rl.stopAt = now + .35 + r * .55;    // 依次停轮
+    rl.pendingSymbol = null;
+  });
+  // 预先抽好结果（第三轮在悬念加时时才揭晓也可，先统一抽取）
+  reels.forEach(rl => rl.pendingSymbol = Math.floor(Math.random()*CYCLE));
+
+  lastT = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ---------- 结算 ---------- */
+function settle(){
+  spinning = false;
+  spinBtn.disabled = false;
+  const [a,b,c] = reels.map(rl => rl.symbol);
+
+  if (a === b && b === c){
+    const prize = bet * 30;
+    balance += prize; saveBalance();
+    winVal.textContent = prize;
+    msgEl.textContent = `🎉🎉 三连 ${SYMBOLS[a].name}！好运豪礼 +${prize} 🎉🎉`;
+    msgEl.className = 'message jackpot';
+    markWin([0,1,2]);
+    sfx('jackpot'); confettiBurst(160);
+  } else if (a === b || b === c || a === c){
+    const prize = bet * 2;
+    balance += prize; saveBalance();
+    winVal.textContent = prize;
+    msgEl.textContent = `💞 女神同框！赢取 +${prize}`;
+    msgEl.className = 'message win';
+    const sym = a === b ? a : (b === c ? b : a);
+    reels.forEach((rl,i) => { if (rl.symbol === sym) highlightCell(i); });
+    sfx('win'); confettiBurst(50);
+  } else {
+    winVal.textContent = '0';
+    msgEl.textContent = LOSE_LINES[Math.floor(Math.random()*LOSE_LINES.length)];
+    msgEl.className = 'message';
+  }
+  el('resetBtn').classList.toggle('show', balance < 10);
+}
+function markWin(reelIdxs){ reelIdxs.forEach(i => highlightCell(i)); }
+function highlightCell(reelIdx){
+  const m = ((reels[reelIdx].p % CYCLE) + CYCLE) % CYCLE;
+  // strip 中第 m 个真实符号位于 REPEAT 的 m+1 位
+  const cell = strips[reelIdx].children[m + 1];
+  cell && cell.classList.add('win-flash');
+  setTimeout(() => cell && cell.classList.remove('win-flash'), 3200);
+}
+
+/* ---------- 筹码 / 下注 ---------- */
+function saveBalance(){
+  balanceVal.textContent = balance;
+  store.set('slot_beauty_balance', balance);
+}
+el('chips').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip || spinning) return;
+  bet = +chip.dataset.bet;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === chip));
+});
+el('resetBtn').addEventListener('click', () => {
+  balance += 200; saveBalance();
+  el('resetBtn').classList.remove('show');
+  msgEl.textContent = '补给到账 +200 💰 继续转动缘分！';
+});
+
+/* ---------- 拉杆 / 按钮 / 空格 ---------- */
+const leverArea = el('leverArea');
+function pullLever(){
+  if (spinning) return;
+  leverArea.classList.add('pulled');
+  setTimeout(() => leverArea.classList.remove('pulled'), 480);
+  setTimeout(spin, 220);
+}
+leverArea.addEventListener('click', pullLever);
+spinBtn.addEventListener('click', spin);
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); spinning ? null : pullLever(); }
+});
+
+/* ---------- 彩带 ---------- */
+const cvs = el('confetti'), ctx = cvs.getContext('2d');
+let parts = [], confettiRunning = false;
+function confettiBurst(n){
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  const colors = ['#f5c542','#ff4d8d','#a855f7','#22d3ee','#fff3c4'];
+  for (let i = 0; i < n; i++){
+    parts.push({
+      x: innerWidth/2 + (Math.random()-.5)*260,
+      y: innerHeight*.32 + (Math.random()-.5)*60,
+      vx: (Math.random()-.5)*11, vy: -Math.random()*12 - 3,
+      g: .28 + Math.random()*.12, s: 5 + Math.random()*6,
+      rot: Math.random()*Math.PI, vr: (Math.random()-.5)*.3,
+      color: colors[Math.floor(Math.random()*colors.length)], life: 90 + Math.random()*50,
+    });
+  }
+  if (!confettiRunning){ confettiRunning = true; requestAnimationFrame(confettiLoop); }
+}
+function confettiLoop(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts = parts.filter(p => p.life-- > 0 && p.y < cvs.height + 30);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.vr; p.vx *= .99;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.color; ctx.globalAlpha = Math.min(1, p.life/40);
+    ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6); ctx.restore();
+  });
+  if (parts.length) requestAnimationFrame(confettiLoop);
+  else { confettiRunning = false; ctx.clearRect(0,0,cvs.width,cvs.height); }
+}
+
+/* ---------- 启动 ---------- */
+buildStrips();
+saveBalance();
+fitCells();
+setTimeout(fitCells, 60);       // 等布局稳定再取一次格高
+preload();
+</script>
+</body>
+</html>
