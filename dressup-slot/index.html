@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>女神衣橱 SLOT · 换装转盘</title>
+<style>
+  :root{
+    --gold:#f5c542; --pink:#ff4d8d; --purple:#a855f7; --bg1:#1b0f2e; --bg2:#3b1060;
+    --card:#241438; --line:rgba(245,197,66,.35); --txt:#ffe9b3;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1000px 500px at 20% -10%, var(--bg2) 0%, transparent 55%),
+      radial-gradient(900px 500px at 90% 110%, #4a0f3a 0%, transparent 55%),
+      var(--bg1);
+    min-height:100vh; padding:14px;
+    display:flex; justify-content:center;
+  }
+  .app{ width:min(880px,100%); }
+
+  /* ===== 顶栏 ===== */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .logo{ font-weight:900; font-size:clamp(19px,4vw,26px); letter-spacing:2px;
+    background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,#c47b10);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 10px rgba(245,197,66,.4)); }
+  .logo small{ display:block; font-size:11px; letter-spacing:4px; color:#d9a7ff; -webkit-text-fill-color:#d9a7ff; filter:none; font-weight:700;}
+  .rolls{ display:flex; align-items:center; gap:8px; font-size:14px; }
+  .rolls b{ color:var(--gold); font-size:20px; font-variant-numeric:tabular-nums; text-shadow:0 0 8px rgba(245,197,66,.5);}
+  .mute-btn{ width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);
+    background:rgba(0,0,0,.35); color:var(--gold); font-size:15px; cursor:pointer; }
+
+  /* ===== 角色标签 ===== */
+  .char-tabs{ display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .char-tab{
+    position:relative; flex:1; min-width:150px;
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:14px; cursor:pointer;
+    background:rgba(0,0,0,.3); border:2px solid transparent;
+    transition:all .2s; color:var(--txt);
+  }
+  .char-tab .avatar{ width:44px; height:44px; border-radius:50%; flex:none;
+    border:2px solid rgba(255,255,255,.25); background:#4a2a5e;
+    display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden;}
+  .char-tab .avatar svg{ width:100%; height:100%; }
+  .char-tab .info b{ display:block; font-size:14px; }
+  .char-tab .info span{ font-size:11px; color:#c9a7ff; }
+  .char-tab.active{ border-color:var(--gold); background:rgba(245,197,66,.12);
+    box-shadow:0 0 14px rgba(245,197,66,.25); }
+  .char-tab.locked{ filter:saturate(.35) brightness(.8); }
+  .char-tab .lock{ position:absolute; top:6px; right:8px; font-size:15px; }
+  .char-tab .unlock-tag{ position:absolute; right:8px; bottom:6px; font-size:10px; color:var(--pink); }
+
+  /* ===== 主体两栏 ===== */
+  .main{ display:grid; grid-template-columns:minmax(280px,380px) 1fr; gap:14px; align-items:stretch; }
+  @media (max-width:720px){ .main{ grid-template-columns:1fr; } }
+
+  /* 舞台 */
+  .stage{
+    position:relative; border-radius:20px; padding:10px;
+    background:linear-gradient(180deg,#2a1240,#1d0b30);
+    border:3px solid var(--gold);
+    box-shadow:0 0 0 2px #5c3a00 inset, 0 0 26px rgba(245,197,66,.2), 0 16px 40px rgba(0,0,0,.5);
+    display:flex; flex-direction:column;
+  }
+  .stage .char-name{ text-align:center; font-weight:900; letter-spacing:3px; color:var(--gold); padding:6px 0 2px; font-size:16px;}
+  .doll-wrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:430px; }
+  .doll-wrap svg{ width:100%; max-width:330px; height:auto; display:block; }
+  .ly{ opacity:0; transform:translateY(14px) scale(.92); transform-box:fill-box; transform-origin:center;
+    transition:opacity .28s, transform .32s cubic-bezier(.34,1.56,.64,1); }
+  .ly.on{ opacity:1; transform:none; }
+  .stage .floor{
+    height:14px; margin:2px 18px 8px; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(245,197,66,.28), transparent 70%);
+  }
+
+  /* 右侧面板 */
+  .panel{ display:flex; flex-direction:column; gap:12px; }
+  .slot-box{
+    border-radius:18px; padding:14px;
+    background:linear-gradient(180deg,#160a26,#0d0616);
+    border:3px solid #b8860b;
+    box-shadow:0 0 0 2px #000 inset, 0 0 20px rgba(168,85,247,.18) inset;
+  }
+  .reel{ display:grid; grid-template-columns:64px 1fr; align-items:center; gap:10px; padding:5px 0; }
+  .reel .cat{ font-size:12px; letter-spacing:2px; color:#c9a7ff; text-align:center;
+    background:rgba(168,85,247,.12); border:1px solid rgba(168,85,247,.4); border-radius:8px; padding:6px 2px; }
+  .reel .win{
+    display:flex; align-items:center; gap:10px;
+    background:linear-gradient(180deg,#241238,#120820);
+    border:1px solid var(--line); border-radius:10px; padding:7px 12px; min-height:46px;
+    transition:filter .1s;
+  }
+  .reel .win .em{ font-size:24px; width:30px; text-align:center; }
+  .reel .win .nm{ font-size:15px; font-weight:700; }
+  .reel .win.blur{ filter:blur(3.5px); }
+  .reel .win.locked-in{ border-color:var(--gold); box-shadow:0 0 10px rgba(245,197,66,.35); animation:pop .3s; }
+  @keyframes pop{ 0%{transform:scale(.9)} 60%{transform:scale(1.05)} 100%{transform:scale(1)} }
+
+  .result-bar{
+    min-height:42px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; background:rgba(0,0,0,.35); border:1px dashed var(--line);
+    font-size:14px; font-weight:700; letter-spacing:1px; text-align:center; padding:6px 10px;
+  }
+  .result-bar.good{ background:linear-gradient(90deg,#7a1226,#a855f7,#7a1226); border:1px solid var(--gold); animation:pop .4s;}
+  .result-bar.epic{ background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b); color:#4a2800; border:2px solid #fff3c4; animation:pop .4s, shine 1.2s infinite alternate;}
+  @keyframes shine{ from{filter:brightness(1)} to{filter:brightness(1.25)} }
+
+  /* 打分卡 */
+  .score-card{ display:none; border-radius:18px; padding:14px; background:var(--card); border:2px solid var(--gold); }
+  .score-card.show{ display:block; animation:pop .4s; }
+  .score-head{ display:flex; align-items:center; gap:14px; }
+  .score-num{ font-size:52px; font-weight:900; color:var(--gold); text-shadow:0 0 16px rgba(245,197,66,.6);
+    font-variant-numeric:tabular-nums; line-height:1; min-width:96px; text-align:center;}
+  .score-meta{ flex:1; }
+  .score-title{ font-size:20px; font-weight:900; color:#fff; }
+  .score-quote{ font-size:12px; color:#d9c2ff; margin-top:3px; }
+  .stars{ color:var(--gold); font-size:16px; letter-spacing:3px; margin-top:5px; text-shadow:0 0 8px rgba(245,197,66,.6);}
+  .style-bars{ display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin-top:12px; }
+  .sb{ display:flex; align-items:center; gap:8px; font-size:12px; }
+  .sb .lb{ width:58px; color:#c9a7ff; }
+  .sb .track{ flex:1; height:8px; border-radius:99px; background:rgba(0,0,0,.4); overflow:hidden; }
+  .sb .fill{ height:100%; width:0; border-radius:99px; transition:width .7s ease-out; }
+  .sb:nth-child(1) .fill{ background:linear-gradient(90deg,#ff4d8d,#ff87b1); }
+  .sb:nth-child(2) .fill{ background:linear-gradient(90deg,#38bdf8,#7dd3fc); }
+  .sb:nth-child(3) .fill{ background:linear-gradient(90deg,#a78bfa,#c4b5fd); }
+  .sb:nth-child(4) .fill{ background:linear-gradient(90deg,#fbbf24,#fde68a); }
+  .score-actions{ display:flex; gap:10px; margin-top:14px; }
+  .btn{ flex:1; padding:12px 8px; border:none; border-radius:12px; cursor:pointer;
+    font-size:15px; font-weight:900; letter-spacing:2px; transition:transform .08s, filter .15s;}
+  .btn:active{ transform:translateY(3px); }
+  .btn.gold{ background:linear-gradient(180deg,#ffe08a,var(--gold) 50%,#c47b10); color:#4a2800;
+    box-shadow:0 4px 0 #7a5200; }
+  .btn.pink{ background:linear-gradient(180deg,#ff87b1,var(--pink) 55%,#99104a); color:#fff;
+    box-shadow:0 4px 0 #6d0a34; }
+  .btn.ghost{ background:rgba(255,255,255,.08); color:var(--txt); border:1px solid var(--line); box-shadow:none; }
+  .btn:disabled{ filter:grayscale(.6) brightness(.7); cursor:not-allowed; }
+
+  .pull-row{ display:flex; gap:10px; align-items:stretch; }
+  .spin-btn{
+    flex:1; height:58px; border:none; border-radius:14px; cursor:pointer;
+    font-size:20px; font-weight:900; letter-spacing:5px; color:#4a2800;
+    background:linear-gradient(180deg,#ffe08a 0%, var(--gold) 50%, #c47b10 100%);
+    box-shadow:0 5px 0 #7a5200, 0 8px 20px rgba(245,197,66,.3);
+    transition:transform .08s, filter .2s;
+  }
+  .spin-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #7a5200; }
+  .spin-btn:disabled{ filter:grayscale(.5) brightness(.75); cursor:not-allowed; }
+
+  .foot{ margin-top:10px; text-align:center; font-size:11px; color:#8f7bb0; }
+  .foot a{ color:#c9a7ff; cursor:pointer; text-decoration:underline; }
+
+  /* 弹层 */
+  .overlay{ position:fixed; inset:0; z-index:60; background:rgba(10,4,18,.85);
+    display:none; align-items:center; justify-content:center; padding:18px; }
+  .overlay.show{ display:flex; }
+  .modal{ width:min(400px,94vw); background:var(--card); border:2px solid var(--gold);
+    border-radius:18px; padding:20px; text-align:center; animation:pop .3s; max-height:92vh; overflow:auto;}
+  .modal h3{ font-size:18px; color:var(--gold); letter-spacing:2px; margin-bottom:8px; }
+  .modal p{ font-size:13px; color:#d9c2ff; margin-bottom:14px; line-height:1.6; }
+  .modal .btn{ margin-top:8px; }
+  .modal .ad-demo{ margin:10px 0; padding:26px 10px; border-radius:12px; font-weight:900; letter-spacing:3px;
+    background:repeating-linear-gradient(45deg,#31205a 0 14px,#3a2a6e 14px 28px); color:#c4b5fd;
+    border:1px dashed #7c5cbf; display:none; }
+  .share-img{ width:100%; border-radius:12px; border:1px solid var(--line); margin:8px 0; }
+
+  #confetti{ position:fixed; inset:0; z-index:50; pointer-events:none; }
+  .toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:rgba(20,8,40,.95); border:1px solid var(--gold); color:var(--txt);
+    padding:10px 18px; border-radius:99px; font-size:14px; z-index:70; opacity:0;
+    transition:all .3s; pointer-events:none; max-width:92vw; text-align:center;}
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">✨ 女神衣橱 SLOT<small>穿搭全靠手气 · LUCKY DRESS</small></div>
+    <div class="rolls">
+      <span>剩余次数</span><b id="rollsVal">3</b>
+      <button class="mute-btn" id="muteBtn">🔊</button>
+    </div>
+  </div>
+
+  <div class="char-tabs" id="charTabs"></div>
+
+  <div class="main">
+    <div class="stage">
+      <div class="char-name" id="stageName">邻家女孩</div>
+      <div class="doll-wrap" id="dollWrap"></div>
+      <div class="floor"></div>
+    </div>
+
+    <div class="panel">
+      <div class="slot-box" id="slotBox"></div>
+      <div class="result-bar" id="resultBar">选择角色，拉动下方开始今日穿搭 🎰</div>
+
+      <div class="score-card" id="scoreCard">
+        <div class="score-head">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-meta">
+            <div class="score-title" id="scoreTitle">——</div>
+            <div class="stars" id="scoreStars">☆☆☆☆☆</div>
+            <div class="score-quote" id="scoreQuote"></div>
+          </div>
+        </div>
+        <div class="style-bars">
+          <div class="sb"><span class="lb">魅惑</span><div class="track"><div class="fill" id="barS"></div></div></div>
+          <div class="sb"><span class="lb">优雅</span><div class="track"><div class="fill" id="barE"></div></div></div>
+          <div class="sb"><span class="lb">可爱</span><div class="track"><div class="fill" id="barC"></div></div></div>
+          <div class="sb"><span class="lb">搞笑</span><div class="track"><div class="fill" id="barF"></div></div></div>
+        </div>
+        <div class="score-actions">
+          <button class="btn pink" id="shareBtn">📤 分享战绩</button>
+          <button class="btn gold" id="againBtn">🎰 再来一次</button>
+        </div>
+      </div>
+
+      <div class="pull-row">
+        <button class="spin-btn" id="spinBtn">ROLL · 开转</button>
+      </div>
+      <div class="foot">原型版 v0.1 · 广告/分享均为占位 · 目标平台：微信小游戏 · <a id="resetLink">重置次数(测试)</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   女神衣橱 SLOT —— 换装转盘原型
+   结构：数据 → SVG纸片人渲染 → 转盘流程 → 打分 → 经济/分享
+   ========================================================= */
+
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1),16);
+  const f = v => Math.max(0,Math.min(255, v+amt));
+  return '#'+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+let toastTimer;
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- 音效 ---------- */
+let actx=null, muted=false;
+function sfx(type){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const now=actx.currentTime;
+    const beep=(f,t0,d,ty='sine',v=.15)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=ty;o.frequency.value=f;
+      g.gain.setValueAtTime(v,now+t0);g.gain.exponentialRampToValueAtTime(.001,now+t0+d);
+      o.connect(g).connect(actx.destination);o.start(now+t0);o.stop(now+t0+d+.02);
+    };
+    if(type==='tick') beep(880,0,.03,'square',.04);
+    if(type==='stop'){beep(160,0,.12,'sine',.28);beep(95,.01,.14,'triangle',.2);}
+    if(type==='pop') beep(620,0,.08,'triangle',.14);
+    if(type==='good') [523,659,784,1047].forEach((f,i)=>beep(f,i*.09,.22,'triangle',.18));
+    if(type==='epic') [523,659,784,1047,1319,1568].forEach((f,i)=>beep(f,i*.11,.3,'triangle',.2));
+  }catch(e){}
+}
+$('muteBtn').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊';};
+
+/* ---------- 姿势几何（手臂折线） ---------- */
+const NAT_L=[[113,186],[101,248],[97,302]], NAT_R=[[187,186],[199,248],[203,302]];
+const POSES={
+  natural:{label:'自然站立',em:'🧍',L:NAT_L,R:NAT_R},
+  akimbo:{label:'霸气叉腰',em:'😤',L:[[113,186],[96,244],[126,266]],R:[[187,186],[204,244],[174,266]]},
+  heart:{label:'甜甜比心',em:'🥰',L:[[113,186],[119,232],[145,241]],R:[[187,186],[181,232],[155,241]],heart:[150,227]},
+  wave:{label:'挥手打招呼',em:'👋',L:NAT_L,R:[[187,186],[215,152],[220,112]],wave:[221,102]},
+  cover:{label:'捂脸害羞',em:'😳',L:[[113,186],[107,152],[133,124]],R:[[187,186],[193,152],[167,124]]},
+  behind:{label:'乖巧背手',em:'😐',L:[[113,186],[104,228],[113,262]],R:[[187,186],[196,228],[187,262]],behind:true},
+};
+const LEG_L=[[137,298],[132,386],[136,462]], LEG_R=[[163,298],[168,386],[164,462]];
+const polyPts = (pts,n=24)=>{
+  let segs=[],total=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(d);total+=d;}
+  let out=[],t=0;
+  for(let i=0;i<=n;i++){
+    const target=total*i/n; let acc=0,j=0;
+    while(j<segs.length-1&&acc+segs[j]<target){acc+=segs[j];j++;}
+    const r=segs[j]?(target-acc)/segs[j]:0;
+    out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*r, pts[j][1]+(pts[j+1][1]-pts[j][1])*r]);
+  }
+  return out;
+};
+const pathOf = pts=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+/* 画折线某一段 [a,b]（百分比） */
+function segStroke(pts,a,b,color,w,cap='round'){
+  return `<path d="${pathOf(pts)}" pathLength="100" fill="none" stroke="${color}" stroke-width="${w}"
+    stroke-linecap="${cap}" stroke-linejoin="round" stroke-dasharray="${b-a} 100" stroke-dashoffset="${-a}"/>`;
+}
+
+/* ---------- 素材库 ---------- */
+const HAIRS=[
+ {id:'long',name:'黑长直',em:'💁',t:{s:2,e:3,c:0,f:0},
+  build:(c,d)=>({
+   back:`<path d="M150,50 C96,50 86,118 91,190 C94,244 100,288 110,302 L190,302 C200,288 206,244 209,190 C214,118 204,50 150,50 Z" fill="${c}" stroke="${d}" stroke-width="2"/>`,
+   front:`<path d="M101,100 Q106,58 150,56 Q194,58 199,100 Q188,76 168,84 Q158,68 150,70 Q130,66 120,88 Q108,78 101,100 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+          <path d="M100,98 Q94,150 100,180 L110,178 Q104,140 108,104 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+          <path d="M200,98 Q206,150 200,180 L190,178 Q196,140 192,104 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`})},
+ {id:'twin',name:'双马尾',em:'🎀',t:{s:0,e:1,c:4,f:1},
+  build:(c,d)=>({
+   back:`<circle cx="150" cy="92" r="55" fill="${c}" stroke="${d}" stroke-width="2"/>
+         <path d="M108,110 Q82,160 88,225" fill="none" stroke="${c}" stroke-width="30" stroke-linecap="round"/>
+         <path d="M192,110 Q218,160 212,225" fill="none" stroke="${c}" stroke-width="30" stroke-linecap="round"/>
+         <circle cx="88" cy="228" r="11" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+         <circle cx="212" cy="228" r="11" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+         <path d="M104,112 l-12,-8 l2,12 l-10,6 l14,4 Z" fill="${shade(c,60)}"/>
+         <path d="M196,112 l12,-8 l-2,12 l10,6 l-14,4 Z" fill="${shade(c,60)}"/>`,
+   front:`<path d="M100,102 Q104,58 150,56 Q196,58 200,102 Q190,74 168,82 Q156,66 150,68 Q128,66 118,86 Q106,76 100,102 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`})},
+ {id:'pony',name:'高马尾',em:'⛎',t:{s:1,e:2,c:2,f:0},
+  build:(c,d)=>({
+   back:`<circle cx="150" cy="94" r="54" fill="${c}" stroke="${d}" stroke-width="2"/>
+         <path d="M158,50 Q205,70 208,150 Q209,195 196,225" fill="none" stroke="${c}" stroke-width="27" stroke-linecap="round"/>
+         <circle cx="197" cy="228" r="10" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+         <rect x="146" y="42" width="18" height="9" rx="4" fill="${shade(c,70)}"/>`,
+   front:`<path d="M100,100 Q106,56 150,56 Q196,58 200,100 Q184,72 160,80 Q148,64 138,76 Q114,72 100,100 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`})},
+ {id:'bob',name:'波波头',em:'🍄',t:{s:0,e:2,c:3,f:0},
+  build:(c,d)=>({
+   back:`<path d="M96,96 Q96,46 150,46 Q204,46 204,96 L204,152 Q204,166 190,166 L110,166 Q96,166 96,152 Z" fill="${c}" stroke="${d}" stroke-width="2"/>`,
+   front:`<path d="M99,102 Q102,56 150,55 Q198,56 201,102 Q196,80 178,86 Q162,70 150,72 Q128,68 116,88 Q104,78 99,102 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`})},
+ {id:'bun',name:'丸子头',em:'🍡',t:{s:0,e:3,c:2,f:1},
+  build:(c,d)=>({
+   back:`<circle cx="150" cy="94" r="53" fill="${c}" stroke="${d}" stroke-width="2"/>
+         <circle cx="150" cy="42" r="21" fill="${c}" stroke="${d}" stroke-width="2"/>
+         <path d="M136,32 Q150,22 164,32" fill="none" stroke="${d}" stroke-width="2"/>`,
+   front:`<path d="M100,100 Q104,54 150,53 Q196,54 200,100 Q186,74 164,82 Q154,66 144,78 Q120,74 100,100 Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`})},
+ {id:'curly',name:'羊毛卷',em:'🐑',t:{s:1,e:0,c:2,f:3},
+  build:(c,d)=>{
+   const p=[[100,80],[85,115],[90,152],[210,80],[215,115],[210,152],[110,58],[190,58]];
+   return {
+   back:p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="19" fill="${c}" stroke="${d}" stroke-width="1.5"/>`).join(''),
+   front:`<circle cx="118" cy="66" r="14" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+          <circle cx="150" cy="58" r="14" fill="${c}" stroke="${d}" stroke-width="1.5"/>
+          <circle cx="182" cy="66" r="14" fill="${c}" stroke="${d}" stroke-width="1.5"/>`};}},
+];
+
+/* 内搭（上衣） sleeve: len none/short/long */
+const TOPS=[
+ {id:'shirt',name:'白衬衫',em:'👔',t:{s:0,e:3,c:0,f:0},sleeve:{color:'#f8f8f4',len:'short'},
+  body:`<path d="M116,186 Q150,178 184,186 L186,300 L114,300 Z" fill="#f8f8f4" stroke="#d8d5c8" stroke-width="1.5"/>
+        <path d="M138,184 L150,204 L162,184" fill="#fff" stroke="#d8d5c8" stroke-width="1.5"/>
+        <line x1="150" y1="204" x2="150" y2="298" stroke="#d8d5c8" stroke-width="1.5"/>
+        <circle cx="150" cy="222" r="2" fill="#b8b4a4"/><circle cx="150" cy="244" r="2" fill="#b8b4a4"/><circle cx="150" cy="266" r="2" fill="#b8b4a4"/>`},
+ {id:'hoodie',name:'粉色卫衣',em:'🩷',t:{s:0,e:0,c:3,f:1},sleeve:{color:'#f48fb1',len:'long'},
+  body:`<path d="M112,188 Q150,176 188,188 L190,302 L110,302 Z" fill="#f48fb1" stroke="#d76a9b" stroke-width="1.5"/>
+        <path d="M128,282 L172,282 L168,300 L132,300 Z" fill="#e57ba2" stroke="#d76a9b" stroke-width="1"/>
+        <path d="M142,186 L146,202 M158,186 L154,202" stroke="#fff" stroke-width="2"/>
+        <path d="M120,196 Q110,208 112,222" fill="none" stroke="#d76a9b" stroke-width="3"/>`},
+ {id:'sailor',name:'水手服',em:'⚓',t:{s:0,e:2,c:3,f:0},sleeve:{color:'#fdfdf8',len:'short'},
+  body:`<path d="M116,186 Q150,178 184,186 L186,300 L114,300 Z" fill="#fdfdf8" stroke="#d8d5c8" stroke-width="1.5"/>
+        <path d="M124,184 L150,222 L176,184 L166,180 L150,204 L134,180 Z" fill="#2c3e6b" stroke="#1f2d4f" stroke-width="1"/>
+        <path d="M143,222 L150,232 L157,222 L150,226 Z" fill="#d8434f"/>
+        <line x1="150" y1="232" x2="150" y2="252" stroke="#d8434f" stroke-width="3"/>`},
+ {id:'lace',name:'蕾丝吊带',em:'🖤',t:{s:4,e:2,c:0,f:0},sleeve:{color:null,len:'none'},excl:['girl','tianmei'],
+  body:`<path d="M124,186 Q150,178 176,186 L180,300 L120,300 Z" fill="#3a2a3e" stroke="#241828" stroke-width="1.5"/>
+        <path d="M122,190 Q150,204 178,190" fill="none" stroke="#c77bb3" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <path d="M128,184 L132,170 M172,184 L168,170" stroke="#3a2a3e" stroke-width="3"/>`},
+ {id:'oversize',name:'oversize宽T',em:'🎵',t:{s:0,e:0,c:1,f:4},sleeve:{color:'#f7e8a0',len:'long',w:19},
+  body:`<path d="M106,190 Q150,176 194,190 L192,306 L108,306 Z" fill="#f7e8a0" stroke="#d9c66a" stroke-width="1.5"/>
+        <text x="150" y="252" text-anchor="middle" font-size="34" fill="#e8a33d" font-weight="bold">♪</text>
+        <path d="M136,190 L146,202 L156,190" fill="#f2dd82" stroke="#d9c66a" stroke-width="1"/>`},
+ {id:'qipao',name:'旗袍上衣',em:'🧧',t:{s:2,e:5,c:0,f:0},sleeve:{color:null,len:'none'},excl:['lamei'],
+  body:`<path d="M120,186 Q150,176 180,186 L184,300 L116,300 Z" fill="#c22f4a" stroke="#9c1f38" stroke-width="1.5"/>
+        <path d="M132,184 L150,206 L168,184" fill="none" stroke="#f0c75e" stroke-width="2.5"/>
+        <path d="M144,208 q6,4 12,0 M144,236 q6,4 12,0 M144,264 q6,4 12,0" fill="none" stroke="#f0c75e" stroke-width="2"/>
+        <line x1="150" y1="206" x2="150" y2="298" stroke="#9c1f38" stroke-width="1.5"/>`},
+];
+
+/* 外套 */
+const COATS=[
+ {id:'none',name:'不穿外套',em:'🚫',t:{s:0,e:0,c:0,f:1},sleeve:null,body:()=>''},
+ {id:'denim',name:'牛仔夹克',em:'👖',t:{s:1,e:1,c:1,f:0},sleeve:{color:'#5b8fc9',len:'long'},
+  body:`<path d="M112,186 L128,206 L128,300 L112,298 Z" fill="#5b8fc9" stroke="#40699c" stroke-width="1.5"/>
+        <path d="M188,186 L172,206 L172,300 L188,298 Z" fill="#5b8fc9" stroke="#40699c" stroke-width="1.5"/>
+        <path d="M112,186 Q150,174 188,186 L182,196 Q150,186 118,196 Z" fill="#6da3db" stroke="#40699c" stroke-width="1.5"/>
+        <circle cx="166" cy="240" r="1.8" fill="#2f4d73"/><circle cx="166" cy="260" r="1.8" fill="#2f4d73"/>`},
+ {id:'suit',name:'小西装',em:'🕴️',t:{s:2,e:4,c:0,f:0},sleeve:{color:'#2f2a3d',len:'long'},
+  body:`<path d="M112,186 L132,210 L132,302 L112,300 Z" fill="#2f2a3d" stroke="#1e1a2b" stroke-width="1.5"/>
+        <path d="M188,186 L168,210 L168,302 L188,300 Z" fill="#2f2a3d" stroke="#1e1a2b" stroke-width="1.5"/>
+        <path d="M112,186 Q150,174 188,186 L180,198 L150,214 L120,198 Z" fill="#3a3450" stroke="#1e1a2b" stroke-width="1"/>
+        <path d="M136,196 L146,226 L138,228 Z" fill="#f5f2e8"/><path d="M164,196 L154,226 L162,228 Z" fill="#f5f2e8"/>`},
+ {id:'trench',name:'长风衣',em:'🧥',t:{s:2,e:4,c:0,f:0},sleeve:{color:'#c9a876',len:'long',w:19},
+  body:`<path d="M110,186 Q150,172 190,186 L196,336 L104,336 Z" fill="#c9a876" stroke="#a5854f" stroke-width="1.5"/>
+        <path d="M110,186 L138,224 L150,206 L162,224 L190,186 L180,200 L150,222 L120,200 Z" fill="#b8935c" stroke="#a5854f" stroke-width="1"/>
+        <rect x="112" y="252" width="76" height="9" rx="3" fill="#8a6a3c"/>
+        <circle cx="150" cy="238" r="2.2" fill="#8a6a3c"/><circle cx="150" cy="278" r="2.2" fill="#8a6a3c"/>`},
+ {id:'space',name:'宇航服',em:'🚀',t:{s:0,e:0,c:0,f:5},sleeve:{color:'#f2f2f0',len:'long',w:22},
+  body:`<path d="M104,190 Q150,168 196,190 Q204,250 196,306 L104,306 Q96,250 104,190 Z" fill="#f2f2f0" stroke="#c2c2ba" stroke-width="2"/>
+        <rect x="118" y="216" width="26" height="20" rx="4" fill="#ff8f3d" stroke="#c96a24" stroke-width="1.5"/>
+        <circle cx="168" cy="226" r="9" fill="#ffd23d" stroke="#c9a227" stroke-width="1.5"/>
+        <path d="M118,268 L182,268" stroke="#ff8f3d" stroke-width="6"/>
+        <circle cx="150" cy="182" r="15" fill="#d8d8f0" stroke="#a0a0c0" stroke-width="2"/>`},
+ {id:'shawl',name:'公主披肩',em:'👑',t:{s:1,e:3,c:2,f:0},sleeve:null,
+  body:`<path d="M112,186 Q150,208 188,186 Q192,196 186,202 Q150,224 114,202 Q108,196 112,186 Z" fill="#b7648f" stroke="#8f4a70" stroke-width="1.5"/>
+        <path d="M150,212 l-7,-5 l2,7 l-6,4 l9,2 Z" fill="#ffd23d"/><path d="M150,212 l7,-5 l-2,7 l6,4 l-9,2 Z" fill="#ffd23d"/>
+        <circle cx="150" cy="214" r="3" fill="#ffef9e"/>`},
+];
+
+/* 裤袜（腿部覆盖） */
+const STS=[
+ {id:'bare',name:'光腿',em:'🦵',t:{s:1,e:0,c:0,f:0},
+  seg:()=>null},
+ {id:'white',name:'白色学生袜',em:'🧦',t:{s:0,e:1,c:3,f:0},
+  seg:()=>[['#ffffff',58,97,16],['#f0e6d2',94,100,17]]},
+ {id:'black',name:'黑丝裤袜',em:'🖤',t:{s:3,e:1,c:0,f:0},excl:['tianmei'],
+  seg:()=>[['#2b2530',2,100,17]]},
+ {id:'stripe',name:'彩虹条纹袜',em:'🌈',t:{s:0,e:0,c:2,f:2},
+  seg:()=>[['#ffffff',55,100,16],['#ff6b81',55,70,17],['#4dabf7',70,85,17],['#ffd43d',85,100,17]]},
+ {id:'heart',name:'心心过膝袜',em:'💗',t:{s:0,e:0,c:4,f:1},
+  seg:()=>[['#ffffff',42,100,16],['#ff9ec0',42,52,17]],
+  extra:`<g fill="#ff7fa8"><path d="M130,402 c-3,-4 -9,-1 -7,3 c1,3 7,6 7,6 c0,0 6,-3 7,-6 c2,-4 -4,-7 -7,-3 Z"/>
+         <path d="M170,402 c-3,-4 -9,-1 -7,3 c1,3 7,6 7,6 c0,0 6,-3 7,-6 c2,-4 -4,-7 -7,-3 Z"/></g>`},
+ {id:'pajama',name:'碎花睡裤',em:'🩳',t:{s:0,e:0,c:0,f:5},
+  seg:()=>[['#bcd8f0',0,94,22],['#9fc2e0',88,96,23]]},
+];
+
+/* 鞋子 */
+const SHOES=[
+ {id:'sneaker',name:'小白鞋',em:'👟',t:{s:0,e:0,c:2,f:1},
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-13,4 Q-14,-4 -6,-5 Q4,-6 12,0 Q15,2 14,6 L-13,6 Z" fill="#ffffff" stroke="#cfcfc6" stroke-width="1.5"/>
+    <path d="M-13,6 L14,6 L14,9 L-13,9 Z" fill="#e8e8de"/></g>`},
+ {id:'mary',name:'玛丽珍鞋',em:'🥿',t:{s:0,e:2,c:3,f:0},
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-12,4 Q-13,-4 -5,-5 Q5,-6 11,1 Q13,3 12,6 L-12,6 Z" fill="#c22f4a" stroke="#8f1f34" stroke-width="1.5"/>
+    <path d="M-8,-3 Q0,1 9,0" fill="none" stroke="#8f1f34" stroke-width="2"/>
+    <circle cx="0" cy="-1" r="1.6" fill="#ffd23d"/></g>`},
+ {id:'heels',name:'红色高跟鞋',em:'👠',t:{s:4,e:3,c:0,f:0},excl:['girl','tianmei'],
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-11,4 Q-12,-3 -4,-5 Q6,-6 12,1 L10,6 L-2,6 Z" fill="#d8203f" stroke="#9c1030" stroke-width="1.5"/>
+    <path d="M-2,6 L-3,14 L-6,14 L-5,6 Z" fill="#9c1030"/></g>`},
+ {id:'martin',name:'马丁靴',em:'🥾',t:{s:2,e:0,c:1,f:0},
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-12,6 L-11,-26 L9,-26 L10,-2 Q13,0 13,4 L13,6 Z" fill="#4a3a30" stroke="#33261e" stroke-width="1.5"/>
+    <path d="M-12,6 L13,6 L13,10 L-12,10 Z" fill="#241b14"/>
+    <path d="M-9,-14 L8,-14 M-9,-8 L8,-8" stroke="#6a5a4c" stroke-width="1.5"/></g>`},
+ {id:'fluff',name:'毛绒拖鞋',em:'🛌',t:{s:0,e:0,c:1,f:5},
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-14,4 Q-14,8 -10,8 L10,8 Q14,8 14,4 L14,2 L-14,2 Z" fill="#f2b8cd" stroke="#d88fae" stroke-width="1.5"/>
+    <circle cx="-8" cy="-1" r="6" fill="#fff" stroke="#e8d8de"/><circle cx="0" cy="-3" r="7" fill="#fff" stroke="#e8d8de"/><circle cx="8" cy="-1" r="6" fill="#fff" stroke="#e8d8de"/></g>`},
+ {id:'crystal',name:'水晶公主鞋',em:'✨',t:{s:1,e:1,c:3,f:2},
+  draw:(x,y,m)=>`<g transform="translate(${x},${y}) ${m?'scale(-1,1)':''}">
+    <path d="M-12,4 Q-13,-4 -5,-6 Q6,-7 12,0 Q14,3 12,6 L-12,6 Z" fill="#aee2f5" opacity=".85" stroke="#6cb8dc" stroke-width="1.5"/>
+    <path d="M-6,-2 L-2,2 M6,-3 L3,1" stroke="#fff" stroke-width="1.5"/>
+    <text x="10" y="-6" font-size="9">✨</text></g>`},
+];
+
+/* 姿势（引用 POSES） */
+const POSE_ITEMS = Object.keys(POSES).map(k=>({id:k,name:POSES[k].label,em:POSES[k].em,t:POSES[k].behind?{s:0,e:2,c:0,f:1}:({natural:{s:0,e:0,c:0,f:0},akimbo:{s:2,e:2,c:0,f:0},heart:{s:0,e:0,c:4,f:1},wave:{s:0,e:0,c:3,f:1},cover:{s:0,e:0,c:1,f:5}}[k]||{s:1,e:1,c:1,f:1})}));
+
+const CATS=[
+ {key:'hair',label:'发型',items:HAIRS},
+ {key:'top', label:'内搭',items:TOPS},
+ {key:'coat',label:'外套',items:COATS},
+ {key:'st',  label:'裤袜',items:STS},
+ {key:'shoe',label:'鞋子',items:SHOES},
+ {key:'pose',label:'姿势',items:POSE_ITEMS},
+];
+
+/* ---------- 角色 ---------- */
+const CHARS=[
+ {id:'girl',   name:'邻家女孩', em:'🌷', desc:'清新日常', skin:'#ffd9c0', hair:'#7a4a2b', eye:'#5b3a1e', locked:false,
+   excl:['lace','heels','black']},
+ {id:'yujie',  name:'高冷御姐', em:'🍷', desc:'御姐风范', skin:'#ffe1d0', hair:'#33244a', eye:'#a03060', locked:true,  excl:[]},
+ {id:'tianmei',name:'软萌甜妹', em:'🍡', desc:'软萌可爱', skin:'#ffe6d8', hair:'#f2a0c0', eye:'#c2477f', locked:true,
+   excl:['lace','heels','black','martin']},
+ {id:'lamei',  name:'街头辣妹', em:'🔥', desc:'潮流个性', skin:'#f2c49b', hair:'#c2472e', eye:'#2f6f4f', locked:true,  excl:['qipao']},
+];
+
+/* ---------- 特殊组合（成就款） ---------- */
+const SPECIALS=[
+ {need:{coat:'suit',top:'lace',st:'black',shoe:'heels',pose:'akimbo'},score:96,title:'女王降临',quote:'全场气场由你定义 👑',mood:'smug'},
+ {need:{hair:'twin',top:'hoodie',st:'heart',shoe:'fluff',pose:'heart'},score:95,title:'萌力暴击',quote:'可爱值突破测量上限 🍡',mood:'star'},
+ {need:{coat:'space',st:'pajama',shoe:'fluff',pose:'cover'},score:93,title:'抽象艺术家',quote:'时尚圈已经看不懂你了 🛸',mood:'laugh'},
+ {need:{hair:'bun',top:'qipao',coat:'none',shoe:'mary',pose:'behind'},score:94,title:'东方韵·美人',quote:'一步一景，古典画中人 🏮',mood:'smug'},
+ {need:{coat:'trench',shoe:'heels',hair:'pony',pose:'natural'},score:92,title:'气场两米八',quote:'走路带风，回头率 200% 💨',mood:'smug'},
+ {need:{top:'oversize',st:'pajama',shoe:'fluff',coat:'none'},score:90,title:'摆烂大师',quote:'舒服是第一生产力 🛋️',mood:'laugh'},
+ {need:{hair:'curly',coat:'space',st:'stripe',pose:'wave'},score:91,title:'迪斯科传奇',quote:'70 年代舞池为你亮灯 🪩',mood:'laugh'},
+];
+
+/* ---------- 状态 ---------- */
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}},
+};
+let curChar = CHARS[0];
+let rollsLeft = +(store.get('dw_rolls') ?? 3);
+let unlocked = (()=>{try{return JSON.parse(store.get('dw_unlocked')||'[]')}catch(e){return []}})();
+let spinning=false, lastCombo=null, lastResult=null;
+const FREE_ROLLS=3;
+
+/* ---------- SVG 纸片人 ---------- */
+function faceSVG(char,mood){
+  const ex1=131,ex2=169,ey=108;
+  let eyes,mouth,blush=`<ellipse cx="118" cy="126" rx="9" ry="4.5" fill="#ffb3ba" opacity=".55"/>
+    <ellipse cx="182" cy="126" rx="9" ry="4.5" fill="#ffb3ba" opacity=".55"/>`;
+  const brow=`<path d="M123,92 q8,-5 16,-1 M161,91 q8,-4 16,1" stroke="${shade(char.hair,-30)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(mood==='star'){
+    eyes=`<path d="M${ex1-7},${ey} l3.5,-7 l3.5,7 l7,-4 l-4,7 l4,7 l-7,-4 l-3.5,7 l-3.5,-7 l-7,4 Z" fill="#ffd23d" stroke="#e8a33d" stroke-width="1"/>
+          <path d="M${ex2-7},${ey} l3.5,-7 l3.5,7 l7,-4 l-4,7 l4,7 l-7,-4 l-3.5,7 l-3.5,-7 l-7,4 Z" fill="#ffd23d" stroke="#e8a33d" stroke-width="1"/>`;
+    mouth=`<path d="M142,132 q8,8 16,0" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  }else if(mood==='laugh'){
+    eyes=`<path d="M${ex1-7},${ey+2} q7,-9 14,0 M${ex2-7},${ey+2} q7,-9 14,0" stroke="#4a2a1e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M140,130 q10,12 20,0 q-10,5 -20,0 Z" fill="#c0392b"/>`;
+  }else if(mood==='smug'){
+    eyes=`<path d="M${ex1-7},${ey} q7,5 14,0 M${ex2-7},${ey} q7,5 14,0" stroke="#4a2a1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="${ex1+2}" cy="${ey-1}" r="1.4" fill="#4a2a1e"/><circle cx="${ex2+2}" cy="${ey-1}" r="1.4" fill="#4a2a1e"/>`;
+    mouth=`<path d="M142,133 q9,4 15,-2" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  }else if(mood==='dizzy'){
+    eyes=`<path d="M${ex1-6},${ey-6} l12,12 M${ex1+6},${ey-6} l-12,12 M${ex2-6},${ey-6} l12,12 M${ex2+6},${ey-6} l-12,12" stroke="#4a2a1e" stroke-width="2.2" stroke-linecap="round"/>`;
+    mouth=`<path d="M141,133 q4,-4 9,0 q4,4 9,0" stroke="#c0392b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    blush='';
+  }else{
+    eyes=`<circle cx="${ex1}" cy="${ey}" r="5.5" fill="${char.eye}"/><circle cx="${ex1+2}" cy="${ey-2}" r="1.8" fill="#fff"/>
+          <circle cx="${ex2}" cy="${ey}" r="5.5" fill="${char.eye}"/><circle cx="${ex2+2}" cy="${ey-2}" r="1.8" fill="#fff"/>`;
+    mouth=`<path d="M144,132 q6,5 12,0" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  }
+  return brow+eyes+mouth+blush;
+}
+
+/* 袖子：按 pose 的手臂折线画 */
+function sleeveSVG(poseKey, side, color, len, w=18){
+  const P=POSES[poseKey];
+  let pts = side==='L' ? (P.L||NAT_L) : (P.R||NAT_R);
+  if(P.behind) return segStroke(pts,0,30,color,w);
+  if(len==='long') return segStroke(pts,0,88,color,w);
+  if(len==='short') return segStroke(pts,0,52,color,w);
+  return '';
+}
+
+function buildDoll(char, combo, revealedN){
+  combo = Object.assign({hair:'bob',top:'shirt',coat:'none',st:'bare',shoe:'sneaker',pose:'natural'}, combo||{});
+  const SK=char.skin, SKD=shade(char.hair,-40);
+  const hairDef = HAIRS.find(h=>h.id===combo.hair) || HAIRS[0];
+  const hb = hairDef.build(char.hair, shade(char.hair,-28));
+  const top = TOPS.find(t=>t.id===combo.top);
+  const coat= COATS.find(c=>c.id===combo.coat);
+  const st  = STS.find(s=>s.id===combo.st);
+  const shoe= SHOES.find(s=>s.id===combo.shoe);
+  const pose= combo.pose;
+  const P=POSES[pose];
+  const mood = lastResult?lastResult.mood:'idle';
+
+  const L=(step,inner)=>`<g class="ly ${revealedN>=step?'on':''}" data-step="${step}">${inner}</g>`;
+
+  let s=`<svg viewBox="0 0 300 560" xmlns="http://www.w3.org/2000/svg">`;
+  /* 背景光 */
+  s+=`<ellipse cx="150" cy="500" rx="95" ry="16" fill="rgba(245,197,66,.14)"/>`;
+  /* 1 发型-后层 */
+  s+=L(1,hb.back);
+  /* 背手模式：手臂在身体后 */
+  if(P.behind){
+    s+=L(6, segStroke(P.L||NAT_L,0,100,SK,12)+segStroke(P.R||NAT_R,0,100,SK,12));
+    if(coat&&coat.sleeve) s+=L(3, segStroke(P.L||NAT_L,0,30,coat.sleeve.color,coat.sleeve.w||18)+segStroke(P.R||NAT_R,0,30,coat.sleeve.color,coat.sleeve.w||18));
+  }
+  /* 腿 + 打底 */
+  s+=`<g class="ly on">
+    ${segStroke(LEG_L,0,100,SK,15)}${segStroke(LEG_R,0,100,SK,15)}
+    <ellipse cx="134" cy="470" rx="12" ry="8" fill="${SK}"/><ellipse cx="166" cy="470" rx="12" ry="8" fill="${SK}"/>
+    <path d="M113,188 C111,225 118,258 122,300 L178,300 C182,258 189,225 187,188 Q150,176 113,188 Z" fill="${SK}"/>
+    <rect x="144" y="148" width="12" height="26" fill="${SK}"/>
+    <path d="M124,296 L176,296 L174,322 L156,322 L154,302 L146,302 L144,322 L126,322 Z" fill="#e8e8f0"/>
+    <path d="M124,186 Q150,178 176,186 L176,214 Q150,206 124,214 Z" fill="#f6f6f2"/>
+  </g>`;
+  /* 4 裤袜 */
+  {
+    let segs = st && st.seg ? st.seg() : null;
+    let g='';
+    if(segs) for(const [c,a,b,w] of segs){ g+=segStroke(LEG_L,a,b,c,w)+segStroke(LEG_R,a,b,c,w); }
+    if(st && st.extra) g+=st.extra;
+    if(g) s+=L(4,g);
+  }
+  /* 5 鞋 */
+  if(shoe){
+    s+=L(5, shoe.draw(134,470,false)+shoe.draw(166,470,true));
+  }
+  /* 2 内搭（身体+袖） */
+  if(top){
+    let g=top.body;
+    s+=L(2,g);
+  }
+  /* 手臂（肤色） */
+  s+=`<g class="ly on">
+    ${segStroke(P.L||NAT_L,0,P.behind?26:100,SK,12)}
+    ${segStroke(P.R||NAT_R,0,P.behind?26:100,SK,12)}
+    ${P.behind?'':`<circle cx="${(P.L||NAT_L)[2][0]}" cy="${(P.L||NAT_L)[2][1]}" r="7.5" fill="${SK}"/>
+    <circle cx="${(P.R||NAT_R)[2][0]}" cy="${(P.R||NAT_R)[2][1]}" r="7.5" fill="${SK}"/>`}
+  </g>`;
+  /* 2 内搭袖子（跟姿势） */
+  if(top && top.sleeve && top.sleeve.color && !P.behind){
+    const w=top.sleeve.w||18;
+    s+=L(2, sleeveSVG(pose,'L',top.sleeve.color,top.sleeve.len,w)+sleeveSVG(pose,'R',top.sleeve.color,top.sleeve.len,w));
+  }
+  /* 3 外套（身体+袖） */
+  if(coat){
+    s+=L(3, typeof coat.body==='function'?coat.body():coat.body);
+    if(coat.sleeve && !P.behind){
+      const w=coat.sleeve.w||18;
+      s+=L(3, sleeveSVG(pose,'L',coat.sleeve.color,coat.sleeve.len,w)+sleeveSVG(pose,'R',coat.sleeve.color,coat.sleeve.len,w));
+    }
+  }
+  /* 头 + 脸 */
+  s+=`<g class="ly on">
+    <circle cx="101" cy="112" r="9" fill="${SK}"/><circle cx="199" cy="112" r="9" fill="${SK}"/>
+    <ellipse cx="150" cy="106" rx="49" ry="51" fill="${SK}"/>
+    ${faceSVG(char,mood)}
+  </g>`;
+  /* 1 发型-前层 */
+  s+=L(1,hb.front);
+  /* 6 姿势道具 */
+  if(P.heart){
+    s+=L(6,`<path d="M${P.heart[0]},${P.heart[1]+6} c-5,-7 -15,-2 -11,5 c2,5 11,10 11,10 c0,0 9,-5 11,-10 c4,-7 -6,-12 -11,-5 Z" fill="#ff5f8f" stroke="#d63e73" stroke-width="1.5"/>`);
+  }
+  if(P.wave){
+    s+=L(6,`<text x="228" y="98" font-size="20">👋</text><text x="238" y="76" font-size="10">✨</text>`);
+  }
+  if(pose==='cover'){
+    s+=L(6,`<circle cx="133" cy="122" r="9" fill="${SK}"/><circle cx="167" cy="122" r="9" fill="${SK}"/>`);
+  }
+  s+=`</svg>`;
+  return s;
+}
+
+/* ---------- 角色头像缩略 ---------- */
+function avatarSVG(char){
+  const hb=HAIRS[3].build(char.hair,shade(char.hair,-28));
+  return `<svg viewBox="70 40 160 140" xmlns="http://www.w3.org/2000/svg">${hb.back}
+    <circle cx="101" cy="112" r="9" fill="${char.skin}"/><circle cx="199" cy="112" r="9" fill="${char.skin}"/>
+    <ellipse cx="150" cy="106" rx="49" ry="51" fill="${char.skin}"/>${faceSVG(char,'idle')}${hb.front}</svg>`;
+}
+
+/* ---------- 转盘 UI ---------- */
+const CAT_POOL = (char,cat)=>cat.items.filter(it=>!(it.excl||[]).includes(char.id));
+function buildSlotUI(){
+  $('slotBox').innerHTML = CATS.map((c,i)=>`
+    <div class="reel">
+      <div class="cat">${c.label}</div>
+      <div class="win" id="win${i}"><span class="em">🎲</span><span class="nm">——</span></div>
+    </div>`).join('');
+}
+function setReel(i,item,locked){
+  const w=$('win'+i);
+  w.innerHTML=`<span class="em">${item.em}</span><span class="nm">${item.name}</span>`;
+  w.classList.remove('blur');
+  w.classList.toggle('locked-in',!!locked);
+}
+
+/* ---------- 打分 ---------- */
+const STYLE_META={s:{label:'魅惑'},e:{label:'优雅'},c:{label:'可爱'},f:{label:'搞笑'}};
+const TITLES={
+  s:['性感天花板','这穿搭往那一站，路灯都黯淡了 🔥'],
+  e:['优雅到发光','举手投足都是名媛教科书 💫'],
+  c:['萌值爆表','可爱到路人都想抱走 🧸'],
+  f:['喜剧人本胚','观众笑到拍大腿，节目效果拉满 🤣'],
+};
+const DISASTER=['时尚车祸现场','衣柜打了个喷嚏，就出门了','衣橱抽屉打架后的现场'];
+function evaluate(char,combo){
+  for(const sp of SPECIALS){
+    if(Object.entries(sp.need).every(([k,v])=>combo[k]===v))
+      return {score:sp.score,title:sp.title,quote:sp.quote,mood:sp.mood,style:'special',sums:null};
+  }
+  const sums={s:0,e:0,c:0,f:0};
+  CATS.forEach(c=>{
+    const it=c.items.find(i=>i.id===combo[c.key]);
+    if(it) for(const k in sums) sums[k]+=it.t[k]||0;
+  });
+  const arr=Object.values(sums).sort((a,b)=>b-a);
+  let harmony=0;
+  if(arr[0]-arr[1]<=2) harmony+=6;
+  if(arr[3]>=2) harmony+=4; else if(arr[0]-arr[3]<=4) harmony+=2;
+  const score=Math.min(89,Math.round(38+(sums.s+sums.e+sums.c+sums.f)*1.15+harmony+Math.random()*5));
+  let title,quote,mood;
+  if(score<46){ title=pick(DISASTER); quote='反正...很有记忆点 📸'; mood='dizzy'; }
+  else{
+    const key=Object.keys(sums).reduce((a,b)=>sums[a]>=sums[b]?a:b);
+    [title,quote]=TITLES[key];
+    mood={s:'smug',e:'idle',c:'star',f:'laugh'}[key];
+  }
+  return {score,title,quote,mood,style:'normal',sums};
+}
+
+/* ---------- 主流程 ---------- */
+async function spin(){
+  if(spinning) return;
+  if(rollsLeft<=0){ showRollsModal(); return; }
+  spinning=true; rollsLeft--; store.set('dw_rolls',rollsLeft); renderRolls();
+  $('spinBtn').disabled=true; $('scoreCard').classList.remove('show');
+  lastCombo={}; lastResult=null;
+  $('resultBar').className='result-bar';
+  $('resultBar').textContent='转盘飞转中…今日穿搭由天决定 🎲';
+  /* 基础人台 */
+  $('dollWrap').innerHTML=buildDoll(curChar,{hair:'bob',top:'shirt',coat:'none',st:'bare',shoe:'sneaker',pose:'natural'},0);
+  await sleep(60);
+
+  let done=0;
+  CATS.forEach((cat,i)=>{
+    const pool=CAT_POOL(curChar,cat);
+    const win=$('win'+i);
+    win.classList.add('blur'); win.classList.remove('locked-in');
+    const iv=setInterval(()=>{
+      setReel(i,pick(pool),false); win.classList.add('blur'); sfx('tick');
+    },75);
+    const stopAt=650+i*420+rnd(130);
+    setTimeout(()=>{
+      clearInterval(iv);
+      const it=pick(pool);
+      lastCombo[cat.key]=it.id;
+      setReel(i,it,true);
+      sfx('stop');
+      $('dollWrap').innerHTML=buildDoll(curChar,lastCombo,0);
+      requestAnimationFrame(()=>{
+        $('dollWrap').querySelectorAll('.ly').forEach(g=>{
+          if(+g.dataset.step<=i+1) g.classList.add('on');
+        });
+      });
+      sfx('pop');
+      if(++done===CATS.length) setTimeout(settle,420);
+    },stopAt);
+  });
+}
+
+function settle(){
+  lastResult=evaluate(curChar,lastCombo);
+  /* 表情反应 */
+  $('dollWrap').innerHTML=buildDoll(curChar,lastCombo,6);
+  const isEpic=lastResult.score>=90;
+  const bar=$('resultBar');
+  bar.className='result-bar '+(isEpic?'epic':lastResult.score>=70?'good':'');
+  bar.textContent=isEpic?`🌟 稀有穿搭【${lastResult.title}】！${lastResult.score} 分 🌟`
+    :`评出【${lastResult.title}】· ${lastResult.score} 分`;
+  /* 打分卡 */
+  $('scoreCard').classList.add('show');
+  countUp($('scoreNum'),lastResult.score);
+  $('scoreTitle').textContent=lastResult.title;
+  $('scoreStars').textContent='★'.repeat(Math.max(1,Math.ceil(lastResult.score/20)))+'☆'.repeat(5-Math.max(1,Math.ceil(lastResult.score/20)));
+  $('scoreQuote').textContent=lastResult.quote;
+  const sums=lastResult.sums||{s:9,e:9,c:9,f:9};
+  setTimeout(()=>{
+    $('barS').style.width=Math.min(100,sums.s*9)+'%';
+    $('barE').style.width=Math.min(100,sums.e*9)+'%';
+    $('barC').style.width=Math.min(100,sums.c*9)+'%';
+    $('barF').style.width=Math.min(100,sums.f*9)+'%';
+  },80);
+  sfx(isEpic?'epic':lastResult.score>=70?'good':null);
+  if(isEpic||lastResult.score>=70) confettiBurst(isEpic?160:60);
+  $('spinBtn').disabled=false;
+  spinning=false;
+}
+function countUp(el,target){
+  const t0=performance.now(),dur=800;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(target*(0.2+0.8*k*k));if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+
+/* ---------- 角色 / 经济 ---------- */
+function renderRolls(){ $('rollsVal').textContent=rollsLeft; }
+function renderTabs(){
+  $('charTabs').innerHTML=CHARS.map(c=>{
+    const ok=unlocked.includes(c.id)||!c.locked;
+    return `<div class="char-tab ${c.id===curChar.id?'active':''} ${ok?'':'locked'}" data-id="${c.id}">
+      <div class="avatar">${ok?avatarSVG(c):'🔒'}</div>
+      <div class="info"><b>${c.name}</b><span>${c.desc}</span></div>
+      ${ok?'':`<span class="lock">🔒</span><span class="unlock-tag">未解锁</span>`}
+    </div>`;
+  }).join('');
+  $('charTabs').querySelectorAll('.char-tab').forEach(t=>{
+    t.onclick=()=>{
+      const c=CHARS.find(x=>x.id===t.dataset.id);
+      const ok=unlocked.includes(c.id)||!c.locked;
+      if(ok){ if(spinning)return; curChar=c; renderTabs(); renderStageIdle(); }
+      else showUnlockModal(c);
+    };
+  });
+}
+function renderStageIdle(){
+  $('stageName').textContent=curChar.name;
+  $('dollWrap').innerHTML=buildDoll(curChar,{hair:'bob',top:'shirt',coat:'none',st:'bare',shoe:'sneaker',pose:'natural'},9);
+  $('resultBar').className='result-bar';
+  $('resultBar').textContent=`「${curChar.name}」已就位，ROLL 一发定穿搭 🎰`;
+  requestAnimationFrame(()=>$('dollWrap').querySelectorAll('.ly').forEach(g=>g.classList.add('on')));
+}
+
+function showUnlockModal(c){
+  openModal(`
+    <h3>解锁「${c.name}」</h3>
+    <p>分享游戏给好友，或看一段广告，即可解锁 ${c.desc} 风格的她～<br><small>（原型版：两种方式都直接生效）</small></p>
+    <div class="ad-demo" id="adDemo">📺 广告位 DEMO<br><span id="adCnt">3</span> 秒后解锁</div>
+    <button class="btn pink" id="btnShareUnlock">📤 分享解锁</button>
+    <button class="btn gold" id="btnAdUnlock">📺 看广告解锁</button>
+    <button class="btn ghost" id="btnClose">以后再说</button>`);
+  $('btnShareUnlock').onclick=()=>{ doShareText(`我在玩「女神衣橱SLOT」！拉一拉转盘，roll 出神仙穿搭，快来比比手气！`).then(()=>finishUnlock(c)); };
+  $('btnAdUnlock').onclick=()=>{
+    $('adDemo').style.display='block';
+    let n=3; $('adCnt').textContent=n;
+    const iv=setInterval(()=>{ n--; $('adCnt').textContent=n; if(n<=0){clearInterval(iv);finishUnlock(c);} },800);
+  };
+  $('btnClose').onclick=closeModal;
+}
+function finishUnlock(c){
+  if(!unlocked.includes(c.id)){ unlocked.push(c.id); store.set('dw_unlocked',JSON.stringify(unlocked)); }
+  closeModal(); curChar=c; renderTabs(); renderStageIdle(); confettiBurst(70); sfx('good');
+  toast(`🎉 「${c.name}」已解锁！`);
+}
+function showRollsModal(){
+  openModal(`
+    <h3>今日免费次数用完啦</h3>
+    <p>看一段广告，或把游戏分享给好友，各可获得 <b style="color:var(--gold)">+5 次</b> ROLL 机会～<br><small>（原型版：点击即到账）</small></p>
+    <button class="btn pink" id="btnAdRoll">📺 看广告 +5 次</button>
+    <button class="btn gold" id="btnShareRoll">📤 分享游戏 +5 次</button>
+    <button class="btn ghost" id="btnClose">以后再说</button>`);
+  $('btnAdRoll').onclick=()=>{ addRolls(5,'广告'); };
+  $('btnShareRoll').onclick=async()=>{ await doShareText(`我在玩「女神衣橱SLOT」！roll 出了神仙穿搭，快来比比手气！`); addRolls(5,'分享'); };
+  $('btnClose').onclick=closeModal;
+}
+function addRolls(n,src){
+  rollsLeft+=n; store.set('dw_rolls',rollsLeft); renderRolls();
+  closeModal(); toast(`✅ ${src}成功，次数 +${n}！`); sfx('good');
+}
+
+/* ---------- 分享 ---------- */
+function shareText(){
+  if(!lastResult||!lastCombo) return `我在玩「女神衣橱SLOT」！快来比比手气！`;
+  const names=CATS.map(c=>{
+    const it=c.items.find(i=>i.id===lastCombo[c.key]);
+    return it?it.name:'';
+  }).join(' + ');
+  return `【女神衣橱SLOT】${curChar.name} roll 出【${lastResult.title}】${lastResult.score}分！\n穿搭：${names}\n你敢来比比手气吗 🎰`;
+}
+async function doShareText(text){
+  try{
+    if(navigator.share){ await navigator.share({title:'女神衣橱SLOT',text}); return; }
+  }catch(e){ if(e&&e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(text); toast('📋 分享文案已复制，去粘贴给好友吧！'); }
+  catch(e){ prompt('复制以下文案分享：',text); }
+}
+function makeShareCard(){
+  const W=720,H=1000,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#3b1060');grad.addColorStop(1,'#1b0f2e');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(245,197,66,.5)';g.lineWidth=3;g.strokeRect(18,18,W-36,H-36);
+  g.fillStyle='#f5c542';g.font='900 44px sans-serif';g.textAlign='center';
+  g.fillText('✨ 女神衣橱 SLOT ✨',W/2,86);
+  g.fillStyle='#d9a7ff';g.font='700 24px sans-serif';
+  g.fillText(`${curChar.name} 的今日穿搭`,W/2,128);
+  /* 立绘 */
+  const svg=buildDoll(curChar,lastCombo,6);
+  const img=new Image();
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  return new Promise(res=>{
+    img.onload=()=>{
+      const dh=520,dw=dh*300/560;
+      g.drawImage(img,W/2-dw/2,150,dw,dh);
+      /* 分数 */
+      g.fillStyle='#f5c542';g.font='900 96px sans-serif';
+      g.fillText(String(lastResult.score),W/2,770);
+      g.fillStyle='#ffffff';g.font='900 46px sans-serif';
+      g.fillText(`【${lastResult.title}】`,W/2,830);
+      g.fillStyle='#ffe9b3';g.font='24px sans-serif';
+      const names=CATS.map(c=>{const it=c.items.find(i=>i.id===lastCombo[c.key]);return it?it.name:''});
+      g.fillText(names.join(' + ').slice(0,40),W/2,880);
+      g.fillStyle='#8f7bb0';g.font='20px sans-serif';
+      g.fillText('拉一拉 · 穿搭全靠手气 · 快来挑战我的分数',W/2,940);
+      res(cv.toDataURL('image/png'));
+    };
+    img.src=url;
+  });
+}
+$('shareBtn').onclick=async()=>{
+  const text=shareText();
+  try{
+    const dataUrl=await makeShareCard();
+    openModal(`<h3>分享战绩</h3>
+      <img class="share-img" src="${dataUrl}">
+      <button class="btn gold" id="btnDl">⬇️ 保存图片</button>
+      <button class="btn pink" id="btnCopy">📋 复制文案</button>
+      <button class="btn ghost" id="btnClose">关闭</button>`);
+    $('btnDl').onclick=()=>{const a=document.createElement('a');a.href=dataUrl;a.download='lucky-dress.png';a.click();};
+    $('btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('📋 已复制！');}catch(e){prompt('复制文案：',text);}};
+    $('btnClose').onclick=closeModal;
+  }catch(e){ doShareText(text); }
+};
+$('againBtn').onclick=()=>spin();
+
+/* ---------- 弹层 / 彩带 ---------- */
+function openModal(html){ $('modal').innerHTML=html; $('overlay').classList.add('show'); }
+function closeModal(){ $('overlay').classList.remove('show'); }
+$('overlay').onclick=e=>{ if(e.target===$('overlay')) closeModal(); };
+
+const cvs=$('confetti'),ctx=cvs.getContext('2d');
+let parts=[],cRun=false;
+function confettiBurst(n){
+  cvs.width=innerWidth;cvs.height=innerHeight;
+  const colors=['#f5c542','#ff4d8d','#a855f7','#22d3ee','#fff3c4'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*260,y:innerHeight*.3,
+    vx:(Math.random()-.5)*11,vy:-Math.random()*12-3,g:.28+Math.random()*.12,s:5+Math.random()*6,
+    rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,color:pick(colors),life:90+Math.random()*50});
+  if(!cRun){cRun=true;requestAnimationFrame(loopC);}
+}
+function loopC(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts=parts.filter(p=>p.life-->0&&p.y<cvs.height+30);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.rot+=p.vr;p.vx*=.99;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+    ctx.globalAlpha=Math.min(1,p.life/40);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();});
+  if(parts.length)requestAnimationFrame(loopC);
+  else{cRun=false;ctx.clearRect(0,0,cvs.width,cvs.height);}
+}
+
+/* ---------- 事件 ---------- */
+$('spinBtn').onclick=spin;
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!e.repeat){e.preventDefault();spin();}
+});
+$('resetLink').onclick=()=>{
+  rollsLeft=FREE_ROLLS;unlocked=[];store.set('dw_rolls',rollsLeft);store.set('dw_unlocked','[]');
+  curChar=CHARS[0];renderRolls();renderTabs();renderStageIdle();toast('已重置为初始状态（3 次 + 仅角色 1）');
+};
+
+/* ---------- 启动 ---------- */
+buildSlotUI();
+renderRolls();
+renderTabs();
+renderStageIdle();
+</script>
+</body>
+</html>
