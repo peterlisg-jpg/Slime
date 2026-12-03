@@ -214,7 +214,7 @@
           </div>
         </div>
         <div class="style-bars">
-          <div class="sb"><span class="lb">魅惑</span><div class="track"><div class="fill" id="barS"></div></div></div>
+          <div class="sb"><span class="lb">魅力</span><div class="track"><div class="fill" id="barS"></div></div></div>
           <div class="sb"><span class="lb">优雅</span><div class="track"><div class="fill" id="barE"></div></div></div>
           <div class="sb"><span class="lb">可爱</span><div class="track"><div class="fill" id="barC"></div></div></div>
           <div class="sb"><span class="lb">搞笑</span><div class="track"><div class="fill" id="barF"></div></div></div>
@@ -239,6 +239,15 @@
 </div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="overlay show" id="loaderOv" style="background:rgba(12,5,24,.97)">
+  <div style="text-align:center">
+    <div style="font-size:19px;font-weight:900;letter-spacing:3px;color:#ffd6e7;margin-bottom:14px">✨ 女神登场中 …</div>
+    <div style="width:220px;height:8px;border-radius:99px;background:#2b1745;overflow:hidden;margin:0 auto">
+      <i id="loadBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .3s"></i>
+    </div>
+    <div id="loadPct" style="font-size:12px;color:#a78bca;margin-top:8px">0%</div>
+  </div>
+</div>
 <canvas id="confetti"></canvas>
 <div class="toast" id="toast"></div>
 
@@ -399,9 +408,10 @@ const HAIRS=[
          <path d="M120,140 C114,210 118,272 130,308" stroke="${d}" stroke-width="3" fill="none" opacity=".5"/>
          <path d="M204,140 q10,30 2,60 q-6,26 4,52" stroke="${d}" stroke-width="3" fill="none" opacity=".5"/>
          <path d="M136,100 C130,180 132,260 142,308" stroke="${l}" stroke-width="2.6" fill="none" opacity=".55"/>`,
-   front:`<path d="M122,104 C122,56 138,46 160,46 C186,46 198,60 198,104 C190,72 178,64 150,60 C136,58 126,78 122,104 Z" fill="${c}"/>
-          <path d="M150,60 C170,60 186,72 192,96 q-16,-18 -42,-22 Z" fill="${shade(c,18)}"/>
-          <path d="M132,84 q-8,14 -8,30" stroke="${l}" stroke-width="2" fill="none" opacity=".6"/>`})},
+   front:`<path d="M121,106 C121,56 138,45 160,45 C186,45 199,60 199,106 C192,74 180,64 152,60 C138,58 126,78 121,106 Z" fill="${c}"/>
+          <path d="M152,60 C178,62 192,78 196,104 C188,84 170,72 148,68 Z" fill="${shade(c,22)}"/>
+          <path d="M124,90 C114,124 116,158 126,184 C114,156 112,118 118,94 Z" fill="${c}"/>
+          <path d="M130,86 q-8,16 -7,32" stroke="${l}" stroke-width="2" fill="none" opacity=".6"/>`})},
  {id:'pixie',name:'灵动短发',em:'⚡',t:{s:1,e:1,c:3,f:1},build:(c,d,l)=>({
    back:`<path d="M118,100 C116,54 136,42 160,42 C184,42 204,54 202,100 C202,120 198,132 192,140 L128,140 C122,132 118,120 118,100 Z" fill="${c}"/>
          <path d="M120,96 l-8,-16 l14,6 Z M200,96 l8,-16 l-14,6 Z M160,40 l-6,-12 l12,4 Z" fill="${c}"/>`,
@@ -424,7 +434,7 @@ const TOPS=[
     <path d="M160,190 L160,252" stroke="#ded9c8" stroke-width="1.5"/>
     <circle cx="160" cy="206" r="1.8" fill="#b9b29c"/><circle cx="160" cy="226" r="1.8" fill="#b9b29c"/><circle cx="160" cy="244" r="1.8" fill="#b9b29c"/>
     ${fold('M150,180 q10,-6 20,0','#c9c2aa',.5)}`},
- {id:'cami',name:'缎面吊带',em:'🌙',t:{s:4,e:2,c:0,f:0},excl:['girl','tianmei'],
+ {id:'cami',name:'缎面背心',em:'🌙',t:{s:4,e:2,c:0,f:0},excl:['girl','tianmei'],
   body:f=>`<path d="${torsoP(250,25)}" fill="#3d2b4f"/>
     <path d="M138,170 Q160,186 182,170" fill="none" stroke="#c77bd0" stroke-width="2" stroke-dasharray="4 3"/>
     <path d="M140,166 L146,152 M180,166 L174,152" stroke="#3d2b4f" stroke-width="2.6"/>
@@ -461,7 +471,7 @@ const TOPS=[
     <path d="M186,260 L190,314" stroke="#8f1f38" stroke-width="2.4" opacity=".8"/>
     <path d="M132,236 q22,14 52,6" stroke="#8f1f38" stroke-width="1.6" fill="none" opacity=".4"/>
     <path d="M136,168 q6,26 2,44" stroke="#e8a0b0" stroke-width="2" fill="none" opacity=".5"/>`},
- {id:'gown',name:'抹胸晚礼服',em:'🍸',t:{s:5,e:4,c:0,f:0},excl:['girl','tianmei'],
+ {id:'gown',name:'星夜晚礼服',em:'🍸',t:{s:5,e:4,c:0,f:0},excl:['girl','tianmei'],
   body:f=>`<path d="M133,178 Q160,166 187,178 L191,318 Q160,328 129,318 Z" fill="#7a1f3d"/>
     <path d="M133,178 Q160,168 187,178" fill="none" stroke="${f.skin}" stroke-width="6" stroke-linecap="round"/>
     <path d="M133,178 Q129,196 131,214 M187,178 Q191,196 189,214" stroke="#5c1229" stroke-width="2" fill="none"/>
@@ -482,7 +492,7 @@ const TOPS=[
 
 /* ---------- 外套 ---------- */
 const COATS=[
- {id:'none',name:'真空外出',em:'🚫',t:{s:1,e:0,c:0,f:1},sleeve:null,body:()=>''},
+ {id:'none',name:'轻装上阵',em:'🚫',t:{s:1,e:0,c:0,f:1},sleeve:null,body:()=>''},
  {id:'denim',name:'牛仔夹克',em:'👖',t:{s:1,e:1,c:1,f:0},sleeve:{color:'#5b8fc9',len:'long'},
   body:f=>`<path d="M124,160 L138,182 L138,256 L121,252 Z" fill="#5b8fc9"/>
     <path d="M196,160 L182,182 L182,256 L199,252 Z" fill="#5b8fc9"/>
@@ -498,11 +508,12 @@ const COATS=[
     <path d="M160,192 L160,252" stroke="#241f33" stroke-width="1.5"/>
     ${fold('M128,218 q6,12 3,24','#211c30',.5)}`},
  {id:'trench',name:'气质长风衣',em:'🧥',t:{s:2,e:4,c:0,f:0},sleeve:{color:'#c9a876',len:'long',w:15},
-  body:f=>`<path d="M121,160 Q160,146 199,160 L206,330 Q160,340 114,330 Z" fill="#c9a876"/>
-    <path d="M121,160 L146,200 L160,180 L174,200 L199,160 L188,176 L160,198 L132,176 Z" fill="#b8935c"/>
-    <rect x="122" y="246" width="76" height="9" rx="4" fill="#8a6a3c"/>
-    <circle cx="160" cy="232" r="2.2" fill="#8a6a3c"/><circle cx="160" cy="272" r="2.2" fill="#8a6a3c"/>
-    ${fold('M132,300 q14,10 30,6','#a5854f',.5)}`},
+  body:f=>`<path d="M124,160 Q160,148 196,160 L200,312 Q160,322 120,312 Z" fill="#c9a876"/>
+    <path d="M124,160 L146,198 L160,180 L174,198 L196,160 L186,174 L160,194 L134,174 Z" fill="#b8935c"/>
+    <path d="M160,194 L158,310" stroke="#a5854f" stroke-width="2"/>
+    <rect x="124" y="242" width="72" height="9" rx="4" fill="#8a6a3c"/>
+    <circle cx="150" cy="228" r="2.2" fill="#8a6a3c"/><circle cx="150" cy="268" r="2.2" fill="#8a6a3c"/>
+    ${fold('M134,288 q12,8 26,6','#a5854f',.5)}`},
  {id:'leather',name:'机车皮夹克',em:'🏍️',t:{s:4,e:1,c:0,f:0},excl:['tianmei'],sleeve:{color:'#2a2226',len:'long'},
   body:f=>`<path d="M123,160 L140,184 L140,252 L121,250 Z" fill="#2a2226"/>
     <path d="M197,160 L180,184 L180,252 L199,250 Z" fill="#2a2226"/>
@@ -544,11 +555,11 @@ const STS=[
  {id:'bare',name:'光腿',em:'🦵',t:{s:2,e:0,c:0,f:0},seg:()=>null},
  {id:'knee',name:'白色学生袜',em:'🧦',t:{s:0,e:1,c:3,f:0},
   seg:()=>[['#ffffff',46,96,13.5],['#efe4d0',93,100,14.5]]},
- {id:'black',name:'黑丝裤袜',em:'🖤',t:{s:4,e:1,c:0,f:0},excl:['tianmei'],
+ {id:'black',name:'黑色薄袜',em:'🖤',t:{s:4,e:1,c:0,f:0},excl:['tianmei'],
   seg:()=>[['#332b3d',2,100,14],['#ffffff',40,88,1.6,'opacity=".22"']]},
  {id:'grey',name:'浅灰丝袜',em:'🩶',t:{s:2,e:2,c:0,f:0},
   seg:()=>[['#b9b3c2',2,100,14],['#ffffff',40,88,1.6,'opacity:.3']]},
- {id:'net',name:'渔网袜',em:'🕸️',t:{s:5,e:0,c:0,f:1},excl:['girl','tianmei'],
+ {id:'net',name:'网纹潮袜',em:'🕸️',t:{s:5,e:0,c:0,f:1},excl:['girl','tianmei'],
   seg:()=>[['#2b2430',2,100,13],['#8a7f96',2,100,13,'stroke-dasharray=".5 3.4"']]},
  {id:'rainbow',name:'彩虹条纹袜',em:'🌈',t:{s:0,e:0,c:3,f:3},
   seg:()=>[['#ffffff',55,100,13.5],['#ff6b81',55,70,14],['#4dabf7',70,85,14],['#ffd43d',85,100,14]]},
@@ -558,7 +569,7 @@ const STS=[
     <path d="M182,406 c-3,-4.5 -10,-1 -7.5,3.5 c1.5,3 7.5,6.5 7.5,6.5 c0,0 6,-3.5 7.5,-6.5 c2.5,-4.5 -4.5,-8 -7.5,-3.5 Z"/></g>`},
  {id:'redthigh',name:'红色过膝袜',em:'🌶️',t:{s:4,e:0,c:1,f:0},excl:['girl','tianmei'],
   seg:()=>[['#d8284f',38,100,14],['#a81c3c',38,46,15]]},
- {id:'lacetop',name:'蕾丝边白丝',em:'🤍',t:{s:2,e:2,c:2,f:0},
+ {id:'lacetop',name:'蕾丝白袜',em:'🤍',t:{s:2,e:2,c:2,f:0},
   seg:()=>[['#ffffff',36,100,13.5],['#ffffff',36,43,16,'opacity=".9"'],['#e8d8e4',41,43,16,'stroke-dasharray="1.6 1.6"']]},
  {id:'pajama',name:'碎花睡裤',em:'🩳',t:{s:0,e:0,c:0,f:5},
   seg:()=>[['#bcd8f0',0,94,20],['#9fc2e0',88,96,21]],
@@ -647,6 +658,53 @@ const SPECIALS=[
  {need:{coat:'space',st:'pajama',shoe:'fluff',pose:'cover'},score:93,title:'抽象艺术家',quote:'时尚圈已经看不懂你了 🛸',mood:'laugh'},
 ];
 
+/* ---------- AI 立绘底图 ---------- */
+const BASE_PROMPTS={
+ girl:'full body fashion illustration of one beautiful young east asian woman, sweet gentle face, bald smooth head, standing straight facing front, arms relaxed slightly away from body, wearing plain white tank top and light pink shorts, barefoot, soft smile, high quality digital painting, soft cel shading, clean plain dark purple background, head to toe fully visible, centered, small margins',
+ yujie:'full body fashion illustration of one beautiful elegant east asian woman, glamorous mature aura, bald smooth head, standing straight facing front, arms relaxed slightly away from body, wearing plain white tank top and black shorts, barefoot, confident subtle smile, high quality digital painting, soft cel shading, clean plain dark purple background, head to toe fully visible, centered, small margins',
+ tianmei:'full body fashion illustration of one adorable youthful east asian girl, cute round soft face, bald smooth head, standing straight facing front, arms relaxed slightly away from body, wearing plain white tank top and pastel pink shorts, barefoot, cheerful smile, high quality digital painting, soft cel shading, clean plain dark purple background, head to toe fully visible, centered, small margins',
+ lamei:'full body fashion illustration of one beautiful energetic young woman with tan skin and stylish look, bald smooth head, standing straight facing front, arms relaxed slightly away from body, wearing plain white tank top and denim shorts, barefoot, playful grin, high quality digital painting, soft cel shading, clean plain dark purple background, head to toe fully visible, centered, small margins',
+};
+const baseURL=ch=>`https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(BASE_PROMPTS[ch.id])}&image_size=square`;
+/* 底图摆放：square 图 slice 铺满竖版舞台；IMAGE_FIT/HAIR_FIT 为对位微调（截图后改） */
+const IMAGE_FIT={s:1,tx:0,ty:0};
+const HAIR_FIT={s:1,tx:0,ty:0};
+/* 占位图接近纯白 → 用亮度甄别是否生成完成；无论结果，持续轮询热替换 */
+function checkReal(url,isReal,notReal){
+  try{
+    fetch(url,{mode:'cors'}).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(bmp=>{
+      try{
+        const c=document.createElement('canvas');c.width=48;c.height=48;
+        const g=c.getContext('2d');g.drawImage(bmp,0,0,48,48);
+        const d=g.getImageData(0,0,48,48).data;let s=0,n=0;
+        for(let i=0;i<d.length;i+=16){s+=d[i]+d[i+1]+d[i+2];n++;}
+        (s/(n*3)>235?notReal:isReal)();
+      }catch(e){notReal();}
+    }).catch(()=>notReal());
+  }catch(e){notReal();}
+}
+function preloadBases(onProgress){
+  let settled=0;const total=CHARS.length;
+  const tick=()=>{settled++;onProgress(settled,total);};
+  CHARS.forEach(ch=>{
+    const attempt=(n)=>{
+      ch._n=(ch._n||0)+1;
+      const url=baseURL(ch)+'&r='+ch._n;
+      const im=new Image();
+      im.onload=()=>{
+        const first=!ch.baseOk;
+        ch.baseOk=true;ch.baseURL=url;if(first)tick();
+        if(booted&&!spinning&&curChar===ch)renderDoll(step);
+        if(n>=8)return;
+        checkReal(url,()=>{},()=>setTimeout(()=>attempt(n+1),8000));
+      };
+      im.onerror=()=>{if(n<8)setTimeout(()=>attempt(n+1),8000);else if(!ch.baseOk)tick();};
+      im.src=url;
+    };
+    attempt(1);
+  });
+}
+
 /* ---------- 存储/状态 ---------- */
 const store={
   get(k){try{return localStorage.getItem(k)}catch(e){return null}},
@@ -732,6 +790,8 @@ function buildDoll(ch,combo,revealedN){
   const shoe=SHOES.find(s=>s.id===combo.shoe);
   const P=POSES[combo.pose]||POSES.natural;
   const hb=hair.build(ch.hair,shade(ch.hair,-32),shade(ch.hair,42));
+  const HF=`transform="translate(160,0) scale(${HAIR_FIT.s},1) translate(-160,0) translate(${HAIR_FIT.tx},${HAIR_FIT.ty})"`;
+  const useBase=!!ch.baseOk;
   const mood=lastResult?lastResult.mood:'idle';
   const L=(n,inner)=>`<g class="ly ${revealedN>=n?'on':''}" data-step="${n}">${inner}</g>`;
   const armSkin=(pts)=>segStroke(pts,0,P.behind?30:100,ch.skin,10.5);
@@ -741,15 +801,19 @@ function buildDoll(ch,combo,revealedN){
   let s=`<svg viewBox="46 30 228 560" xmlns="http://www.w3.org/2000/svg">`;
   s+=`<ellipse cx="160" cy="588" rx="86" ry="12" fill="rgba(245,197,66,.13)"/>`;
   /* 1 发型后层 */
-  s+=L(1,hb.back);
+  s+=L(1,`<g ${HF}>${hb.back}</g>`);
+  /* AI 底图 或 SVG 纸片人 */
+  if(useBase){
+    s+=`<g class="ly on"><g transform="translate(${160+IMAGE_FIT.tx},${295+IMAGE_FIT.ty}) scale(${IMAGE_FIT.s}) translate(-160,-295)"><image href="${ch.baseURL||baseURL(ch)}" x="46" y="30" width="228" height="560" preserveAspectRatio="xMidYMid slice"/></g></g>`;
+  }
   /* 背手：手臂画在身体后面 */
-  if(P.behind){
+  if(P.behind&&!useBase){
     s+=L(6,armSkin(armL)+armSkin(armR));
     if(coat&&coat.sleeve)s+=L(3,segStroke(armL,0,32,coat.sleeve.color,coat.sleeve.w||14)+segStroke(armR,0,32,coat.sleeve.color,coat.sleeve.w||14));
     else if(top&&top.sleeve&&top.sleeve.color)s+=L(2,segStroke(armL,0,32,top.sleeve.color,top.sleeve.w||13)+segStroke(armR,0,32,top.sleeve.color,top.sleeve.w||13));
   }
   /* 身体 */
-  s+=`<g class="ly on">${bodySVG(ch)}</g>`;
+  if(!useBase)s+=`<g class="ly on">${bodySVG(ch)}</g>`;
   /* 4 裤袜 */
   {const segs=st&&st.seg&&st.seg();let g='';
    if(segs)for(const [c2,a,b,w,ex] of segs){g+=segStroke(LEG_L,a,b,c2,w,ex||'')+segStroke(LEG_R,a,b,c2,w,ex||'');}
@@ -760,7 +824,7 @@ function buildDoll(ch,combo,revealedN){
   /* 2 内搭 */
   if(top)s+=L(2,top.body(ch));
   /* 手臂（肤色） */
-  s+=`<g class="ly on">${armSkin(armL)+armSkin(armR)}${P.behind?'':handAt(armL)+handAt(armR)}</g>`;
+  if(!useBase)s+=`<g class="ly on">${armSkin(armL)+armSkin(armR)}${P.behind?'':handAt(armL)+handAt(armR)}</g>`;
   /* 2 内搭袖 */
   if(top&&top.sleeve&&top.sleeve.color&&!P.behind){
     const w=top.sleeve.w||13;
@@ -775,14 +839,14 @@ function buildDoll(ch,combo,revealedN){
     }
   }
   /* 头 + 1 发型前层 */
-  s+=headSVG(ch,mood);
-  s+=L(1,hb.front);
+  if(!useBase)s+=headSVG(ch,mood);
+  s+=L(1,`<g ${HF}>${hb.front}</g>`);
   /* 6 姿势道具 */
   if(P.heart)s+=L(6,`<path d="M${P.heart[0]},${P.heart[1]+5} c-4.5,-6 -13,-2 -10,4 c2,4.5 10,9 10,9 c0,0 8,-4.5 10,-9 c3,-6 -5.5,-10 -10,-4 Z" fill="#ff5f8f" stroke="#d63e73" stroke-width="1.4"/>`);
   if(P.wave)s+=L(6,`<text x="${P.wave[0]}" y="${P.wave[1]}" font-size="19">👋</text><text x="${P.wave[0]+10}" y="${P.wave[1]-18}" font-size="9">✨</text>`);
   if(P.kiss)s+=L(6,`<text x="${P.kiss[0]}" y="${P.kiss[1]}" font-size="15">💋</text>`);
-  if(P.cheek)s+=L(6,`<circle cx="${P.cheek[0]}" cy="${P.cheek[1]}" r="6.5" fill="${ch.skin}"/>`);
-  if(combo.pose==='cover')s+=L(6,`<circle cx="140" cy="110" r="7" fill="${ch.skin}"/><circle cx="180" cy="110" r="7" fill="${ch.skin}"/>`);
+  if(P.cheek)s+=L(6,useBase?`<text x="${P.cheek[0]}" y="${P.cheek[1]}" font-size="13" text-anchor="middle">😊</text>`:`<circle cx="${P.cheek[0]}" cy="${P.cheek[1]}" r="6.5" fill="${ch.skin}"/>`);
+  if(combo.pose==='cover')s+=L(6,useBase?`<text x="160" y="112" font-size="17" text-anchor="middle">😳</text>`:`<circle cx="140" cy="110" r="7" fill="${ch.skin}"/><circle cx="180" cy="110" r="7" fill="${ch.skin}"/>`);
   s+=`</svg>`;
   return s;
 }
@@ -820,7 +884,7 @@ function renderDots(){
 
 /* ---------- 打分 ---------- */
 const TITLES={
-  s:['性感天花板','这穿搭往那一站，路灯都黯淡了 🔥'],
+  s:['魅力天花板','这穿搭往那一站，路灯都黯淡了 🔥'],
   e:['优雅到发光','举手投足都是名媛教科书 💫'],
   c:['萌值爆表','可爱到路人都想抱走 🧸'],
   f:['喜剧人本胚','观众笑到拍大腿，节目效果拉满 🤣'],
@@ -1044,7 +1108,7 @@ function loopC(){
   else{cRun=false;ctx.clearRect(0,0,cvs.width,cvs.height);}
 }
 
-/* ---------- 事件/启动 ---------- */
+/* ---------- 事件 ---------- */
 $('spinBtn').onclick=pull;
 $('againBtn').onclick=()=>{
   if(rollsLeft<=0){showRollsModal();return;}
@@ -1057,7 +1121,21 @@ $('resetLink').onclick=()=>{
   rollsLeft=FREE_PULLS;unlocked=[];store.set('dw2_rolls',rollsLeft);store.set('dw2_unlocked','[]');
   curChar=CHARS[0];renderRolls();renderTabs();resetOutfit();toast('已重置（18 拉杆 + 仅角色 1 解锁）');
 };
-buildSlotUI();renderRolls();renderTabs();resetOutfit();
+
+/* ---------- 启动 ---------- */
+let booted=false;
+function boot(){
+  if(booted)return;booted=true;
+  $('loaderOv').classList.remove('show');
+  buildSlotUI();renderRolls();renderTabs();resetOutfit();
+}
+preloadBases((n,total)=>{
+  const p=Math.round(n/total*100);
+  $('loadBar').style.width=p+'%';$('loadPct').textContent=p+'%';
+  if(n===total)boot();
+});
+setTimeout(boot,15000);   // 兜底：15s 后无论加载如何都进入
+
 </script>
 </body>
 </html>
