@@ -1,0 +1,42 @@
+{
+  "base": "/workspace/dressup-slot/assets/base_bun.jpg",
+  "out": "/workspace/dressup-slot/assets/variants",
+  "items": {
+    "hair": [
+      ["long", "long straight black hair falling naturally over her shoulders"],
+      ["wave", "long soft wavy black hair"],
+      ["twin", "cute black twin-tail hairstyle with small dark ribbons"],
+      ["pixie", "short stylish black pixie haircut"]
+    ],
+    "top": [
+      ["knit", "a fitted soft pink turtleneck knit sweater with long sleeves"],
+      ["cami", "an elegant black satin camisole top with thin straps"],
+      ["offsh", "a purple off-shoulder knit top with long sleeves"],
+      ["sport", "a blue sporty sleeveless crop top"]
+    ],
+    "coat": [
+      ["trench", "a beige long trench coat worn open over her top"],
+      ["leather", "a black leather biker jacket worn open"],
+      ["denim", "a blue denim jacket worn open"],
+      ["fur", "a white feather shawl draped over her shoulders"]
+    ],
+    "bottom": [
+      ["long", "a cream flowing midi skirt"],
+      ["wide", "dark tailored wide-leg trousers"],
+      ["shorts", "light blue denim shorts"],
+      ["bubble", "a pink bubble mini skirt"]
+    ],
+    "st": [
+      ["bare", "bare legs with no socks or tights"],
+      ["black", "sheer black tights"],
+      ["net", "black mesh pattern tights"],
+      ["heart", "white over-knee socks with small pink hearts"]
+    ],
+    "shoe": [
+      ["heels", "red high-heeled shoes"],
+      ["martin", "brown lace-up马丁 boots".replace("马丁","martin")],
+      ["mary", "red mary-jane shoes"],
+      ["fluff", "pink fluffy slippers"]
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+ "base": "base_neutral.jpg",
+ "W": 820,
+ "H": 1458,
+ "layers": {
+  "hair:long": {
+   "x": 258,
+   "y": 169,
+   "w": 344,
+   "h": 523,
+   "file": "hair_long.webp"
+  },
+  "hair:wave": {
+   "x": 262,
+   "y": 166,
+   "w": 340,
+   "h": 526,
+   "file": "hair_wave.webp"
+  },
+  "top:knit": {
+   "x": 232,
+   "y": 249,
+   "w": 354,
+   "h": 623,
+   "file": "top_knit.webp"
+  },
+  "top:cami": {
+   "x": 232,
+   "y": 249,
+   "w": 356,
+   "h": 622,
+   "file": "top_cami.webp"
+  },
+  "bottom:long": {
+   "x": 224,
+   "y": 620,
+   "w": 364,
+   "h": 707,
+   "file": "bottom_long.webp"
+  },
+  "bottom:pleated": {
+   "x": 232,
+   "y": 620,
+   "w": 342,
+   "h": 707,
+   "file": "bottom_pleated.webp"
+  },
+  "shoe:heels": {
+   "x": 184,
+   "y": 1233,
+   "w": 341,
+   "h": 187,
+   "file": "shoe_heels.webp"
+  },
+  "shoe:sneaker": {
+   "x": 329,
+   "y": 1233,
+   "w": 203,
+   "h": 176,
+   "file": "shoe_sneaker.webp"
+  },
+  "acc:pearl": {
+   "x": 325,
+   "y": 202,
+   "w": 178,
+   "h": 181,
+   "file": "acc_pearl.webp"
+  }
+ }
+}

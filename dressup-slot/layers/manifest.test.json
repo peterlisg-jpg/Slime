@@ -1,0 +1,23 @@
+{
+ "top:knit": {
+  "x": 216,
+  "y": 264,
+  "w": 388,
+  "h": 616,
+  "file": "top_knit.webp"
+ },
+ "bottom:long": {
+  "x": 224,
+  "y": 636,
+  "w": 372,
+  "h": 689,
+  "file": "bottom_long.webp"
+ },
+ "shoe:heels": {
+  "x": 200,
+  "y": 1241,
+  "w": 421,
+  "h": 179,
+  "file": "shoe_heels.webp"
+ }
+}
