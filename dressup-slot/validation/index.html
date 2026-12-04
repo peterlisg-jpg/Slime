@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兔娘换装 · 工艺验证</title>
+<style>
+:root{--bg:#0b0b0d;--panel:#141417;--line:#3a3225;--gold:#d9bc82;--muted:#918777;--text:#f1e9dc;--green:#8fb7a2;--red:#d39a8b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding:24px}main{max-width:1280px;margin:auto}header{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+h1{font-family:Georgia,"Songti SC",serif;font-weight:500;letter-spacing:4px;font-size:26px;margin:0 0 8px;color:var(--gold)}p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.tag{font-size:11px;color:var(--gold);border:1px solid var(--line);padding:7px 10px;white-space:nowrap;letter-spacing:1px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px 18px;cursor:pointer;font-size:13px;border-radius:2px}.tab.active{color:#17130c;background:var(--gold);border-color:var(--gold);font-weight:700}
+.note{border-left:2px solid var(--gold);padding:4px 0 4px 14px;margin:0 0 18px;max-width:900px}.note.bad{border-color:var(--red)}.note.good{border-color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(300px,520px) 1fr;gap:24px}.viewer{background:radial-gradient(circle at 50% 35%,#202024,#0e0e11 70%);border:1px solid var(--line);position:relative;width:100%;max-width:450px;aspect-ratio:9/16;justify-self:center;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.viewer .base{position:relative;width:100%;height:100%}.face-view{position:absolute;right:12px;top:12px;width:116px;height:148px;border:1px solid rgba(217,188,130,.5);background:#111;overflow:hidden;z-index:4;box-shadow:0 8px 24px #0008}
+.face-view img{width:100%;height:100%;object-fit:cover;object-position:center;transform:none}.face-label{position:absolute;bottom:0;left:0;right:0;background:#000b;color:var(--gold);font-size:9px;text-align:center;padding:4px;z-index:5;letter-spacing:1px}
+.controls{display:flex;flex-direction:column;gap:14px}.card{border:1px solid var(--line);background:var(--panel);padding:18px}.card h2{font-size:13px;letter-spacing:2px;color:var(--gold);margin:0 0 14px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #26231e}.row:first-of-type{border-top:0;padding-top:0}.row b{font-size:14px;font-weight:500}.row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+button.pick{border:1px solid #554831;background:#211c15;color:var(--gold);padding:8px 13px;cursor:pointer;font-size:12px;min-width:74px}button.pick.on{background:var(--gold);color:#17130c;border-color:var(--gold)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:100px}select{width:100%;background:#0e0e10;color:var(--text);border:1px solid var(--line);padding:11px;font-size:13px;margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.metric{background:var(--panel);padding:14px}.metric b{display:block;font-size:20px;color:var(--gold);font-family:Georgia,serif}.metric span{font-size:11px;color:var(--muted)}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.compare figure{margin:0}.compare img{width:100%;aspect-ratio:9/16;object-fit:contain;background:#0e0e11;border:1px solid #2b2720}.compare figcaption{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+.hidden{display:none!important}code{color:#cbb78e;font-size:12px}footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:#71685b;line-height:1.8}
+@media(max-width:800px){body{padding:14px}header{display:block}.tag{display:inline-block;margin-top:12px}.layout{grid-template-columns:1fr}.viewer{min-height:62vh}.compare{grid-template-columns:1fr 1fr}.face-view{width:88px;height:112px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>兔娘换装 · 工艺验证</h1><p>同一成年角色 / 1440×2560 原图 / 本地素材，无运行时生图</p></div><span class="tag">VALIDATION v0.1</span></header>
+<div class="tabs"><button class="tab active" data-tab="direct">A · 同基底独立整图</button><button class="tab" data-tab="layers">B · 透明图层叠加</button><button class="tab" data-tab="gallery">原图对照</button></div>
+
+<section id="tab-direct">
+<p class="note good">每件已装备的单品都对应一张从<strong>原始基底独立生成</strong>的累计穿搭图。脸和姿势比链式生成稳定，但本质仍是整图切换，不是衣服图层叠加。</p>
+<div class="layout">
+ <div class="viewer"><img class="base" id="directImg" src="base_v1.jpg" alt="当前穿搭"><div class="face-view"><img id="directFace" src="base_v1.jpg" alt="脸部放大"></div><span class="face-label">FACE / 原图同位置放大</span></div>
+ <div class="controls">
+  <div class="card"><h2>当前阶段</h2><select id="lookSelect"></select><div class="actions"><button class="pick" id="prevLook">上一步</button><button class="pick" id="nextLook">下一步 / 拉杆</button></div></div>
+  <div class="card"><h2>本次验证包含</h2><div class="row"><div><b>固定角色</b><small>兔耳发箍、长发、五官与身材比例</small></div><span class="tag" id="stageNo">00</span></div>
+  <div class="row"><div><b>黑色缎面上衣</b><small>独立生成，非局部遮罩</small></div><button class="pick" data-jump="1">查看</button></div>
+  <div class="row"><div><b>藏青百褶裙</b><small>与上衣一起生成中间态</small></div><button class="pick" data-jump="2">查看</button></div>
+  <div class="row"><div><b>黑色高跟鞋</b><small>最终整套由基底一次生成</small></div><button class="pick" data-jump="3">查看</button></div></div>
+  <div class="metrics"><div class="metric"><b>≈ 3–9 px</b><span>五官关键点位移（含检测误差）</span></div><div class="metric"><b>1 张 / 状态</b><span>当前方案的图片数量单位</span></div></div>
+ </div>
+</div>
+</section>
+
+<section id="tab-layers" class="hidden">
+<p class="note bad">这是真正的像素叠加实验：固定基底 + 手工引导的服装蒙版。脸部区域不参与合成，但腰边、头发遮挡、旧鞋吊带和地面阴影仍有穿帮。<strong>它证明“脸不动”可行，也证明自动抠图不是批量生产的合格方案。</strong></p>
+<div class="layout">
+ <div class="viewer" id="layerStage"><img class="base" src="base_v1.jpg" alt="基底"><img id="layerTop" alt="上衣层"><img id="layerSkirt" alt="裙子层"><img id="layerShoes" alt="鞋层"><div class="face-view"><img src="base_v1.jpg" alt="固定脸部"></div><span class="face-label">FACE / 始终来自基底</span></div>
+ <div class="controls"><div class="card"><h2>逐件开关</h2>
+  <div class="row"><div><b>黑色上衣</b><small>腰边与长发边缘有拼接痕迹</small></div><button class="pick on" data-layer="top">ON</button></div>
+  <div class="row"><div><b>藏青裙子</b><small>裙摆边缘较完整，腰部需重绘</small></div><button class="pick on" data-layer="skirt">ON</button></div>
+  <div class="row"><div><b>黑色高跟鞋</b><small>鞋面和脚部边缘仍需精细遮罩</small></div><button class="pick on" data-layer="shoes">ON</button></div>
+  <div class="actions"><button class="pick" id="layersAll">全部开启</button><button class="pick" id="layersNone">全部关闭</button></div></div>
+  <div class="card"><h2>图层坐标 / 原图 1440×2560</h2><p id="layerCoords"></p></div>
+  <div class="metrics"><div class="metric"><b>0</b><span>脸部像素参与替换</span></div><div class="metric"><b>需人工</b><span>蒙版、遮挡与阴影质检</span></div></div>
+ </div>
+</div>
+</section>
+
+<section id="tab-gallery" class="hidden">
+<p class="note good">以下均为同一基底的独立参考图。可以重点比较：眼睛是否一致、脸型是否漂移、手指和鞋是否自然，以及换装后姿势是否改变。</p>
+<div class="compare">
+ <figure><img src="base_v1.jpg"><figcaption>00 · 原始基底</figcaption></figure>
+ <figure><img src="top_black_test.jpg"><figcaption>上衣单独编辑</figcaption></figure>
+ <figure><img src="bottom_skirt_test.jpg"><figcaption>裙子单独编辑</figcaption></figure>
+ <figure><img src="shoes_heels_test.jpg"><figcaption>鞋单独编辑</figcaption></figure>
+ <figure><img src="outfit_top_skirt_direct.jpg"><figcaption>上衣 + 裙子中间态</figcaption></figure>
+ <figure><img src="outfit_full_direct_test.jpg"><figcaption>上衣 + 裙子 + 鞋整套</figcaption></figure>
+ <figure><img src="outfit_cream_direct.jpg"><figcaption>另一套奶油针织 + 白鞋</figcaption></figure>
+ <figure><img src="combined_final.jpg"><figcaption>手工蒙版叠加的最终实验</figcaption></figure>
+</div>
+</section>
+<footer>结论边界：本次只验证单个角色、固定站姿和少量单品。整图独立生成仍有轻微五官漂移；透明图层方案需要精细抠图、遮挡补全、统一光影与逐件质检。页面已停用整体呼吸缩放，仅保留切换淡入。</footer>
+</main>
+<script>
+const looks=[
+ {name:'素颜基底',file:'base_v1.jpg',face:'faces/face_0.jpg',no:'00'},
+ {name:'黑色缎面上衣',file:'top_black_test.jpg',face:'faces/face_1.jpg',no:'01'},
+ {name:'缎面上衣 + 藏青百褶裙',file:'outfit_top_skirt_direct.jpg',face:'faces/face_2.jpg',no:'02'},
+ {name:'缎面 + 百褶裙 + 高跟鞋',file:'outfit_full_direct_test.jpg',face:'faces/face_3.jpg',no:'03'},
+ {name:'奶油针织 + 深灰短裙 + 白鞋',file:'outfit_cream_direct.jpg',face:'faces/face_4.jpg',no:'ALT'}
+];
+const $=id=>document.getElementById(id);
+let index=0;
+const select=$('lookSelect');
+looks.forEach((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=l.no+' · '+l.name;select.appendChild(o)});
+function setLook(i){index=Math.max(0,Math.min(looks.length-1,i));const l=looks[index];$('directImg').style.opacity=0;setTimeout(()=>{$('directImg').src=l.file;$('directImg').style.opacity=1},120);$('directFace').src=l.face;select.value=index;$('stageNo').textContent=l.no}
+select.onchange=e=>setLook(+e.target.value);$('prevLook').onclick=()=>setLook((index-1+looks.length)%looks.length);$('nextLook').onclick=()=>setLook((index+1)%looks.length);document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>setLook(+b.dataset.jump));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['direct','layers','gallery'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab))});
+const coords={"top":[480,511],"skirt":[336,934],"shoes":[526,2226]};
+const on={top:true,skirt:true,shoes:true};
+function applyLayer(name){const im=$('layer'+name[0].toUpperCase()+name.slice(1));im.src='layer_'+name+'.png';const[x,y]=coords[name];im.style.left=(x/1440*100)+'%';im.style.top=(y/2560*100)+'%';im.style.width='auto';im.style.height='auto';im.style.maxWidth='none';im.style.maxHeight='none';im.style.transform='none';im.style.objectFit='fill';im.style.opacity=on[name]?1:0;const btn=document.querySelector('[data-layer="'+name+'"]');btn.classList.toggle('on',on[name]);btn.textContent=on[name]?'ON':'OFF'}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{const n=b.dataset.layer;on[n]=!on[n];applyLayer(n)});
+$('layersAll').onclick=()=>{Object.keys(on).forEach(n=>{on[n]=true;applyLayer(n)})};$('layersNone').onclick=()=>{Object.keys(on).forEach(n=>{on[n]=false;applyLayer(n)})};
+Object.keys(on).forEach(applyLayer);
+$('layerCoords').innerHTML=Object.entries(coords).map(([k,v])=>`<code>${k}: x=${v[0]}, y=${v[1]}</code>`).join('<br>');
+// Scale full-resolution layers with the displayed stage using a shared coordinate transform.
+function fitLayers(){const stage=$('layerStage'),base=stage.querySelector('.base');const r=base.getBoundingClientRect(),sr=stage.getBoundingClientRect();const scale=r.width/1440;Object.keys(coords).forEach(n=>{const im=$('layer'+n[0].toUpperCase()+n.slice(1));im.style.width=(im.naturalWidth*scale)+'px';im.style.height=(im.naturalHeight*scale)+'px';im.style.left=(r.left-sr.left+coords[n][0]*scale)+'px';im.style.top=(r.top-sr.top+coords[n][1]*scale)+'px'})}
+window.addEventListener('resize',fitLayers);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTimeout(fitLayers,50)));new ResizeObserver(fitLayers).observe($('layerStage'));
+</script>
+</body>
+</html>
