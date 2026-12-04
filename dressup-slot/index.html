@@ -545,17 +545,22 @@ function showLook(){
    next.src=imgSrc(file);
    const reveal=()=>{
      if(token!==lookToken)return;
-     next.classList.add('front');old.classList.remove('front');
-     frontImg=next;backImg=old;
+     // 闪光峰值时单层切换，避免两张未完全对齐的脸同时半透明
+     const st=document.querySelector('.stage');
+     st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
+     setTimeout(()=>{
+       if(token!==lookToken)return;
+       old.classList.remove('front');
+       next.classList.add('front');
+       frontImg=next;backImg=old;
+       motion.burst();
+     },90);
    };
    if(next.complete&&next.naturalWidth)reveal();
    else{
      next.onload=reveal;
      next.onerror=()=>{if(token===lookToken)toast('造型图片加载失败，请检查素材');};
    }
-   const st=document.querySelector('.stage');
-   st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
-   motion.burst();
  }
  const [name,no]=stateName(stage,sel);
  $('lookNo').textContent='LOOK N°'+no;
