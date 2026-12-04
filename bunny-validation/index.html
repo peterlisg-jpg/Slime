@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>兔娘造型验证</title>
+<style>
+:root{--bg:#0b0b0d;--card:#151518;--line:#403626;--gold:#ddc18a;--text:#f3ecdf;--muted:#968b7b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}body{padding:18px 14px 30px}main{max-width:860px;margin:auto}
+header{text-align:center;margin-bottom:16px}h1{font-family:Georgia,"Songti SC",serif;font-size:23px;letter-spacing:4px;color:var(--gold);font-weight:500;margin:0 0 7px}header p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}
+.stage{position:relative;width:min(100%,430px);aspect-ratio:9/16;margin:0 auto;border:1px solid var(--line);background:#101014;overflow:hidden;box-shadow:0 16px 50px #0008}.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .22s}.stage img.on{opacity:1}.stage .num{position:absolute;left:12px;top:12px;z-index:3;border:1px solid #ddc18a66;background:#0008;color:var(--gold);font-size:10px;letter-spacing:2px;padding:5px 8px}
+.face{position:absolute;right:10px;top:10px;z-index:3;width:82px;height:105px;border:1px solid #ddc18a77;background:#111;overflow:hidden}.face img{width:100%;height:100%;object-fit:cover;opacity:1}.face span{position:absolute;bottom:0;left:0;right:0;background:#000a;color:var(--gold);font-size:8px;text-align:center;padding:3px}
+.name{text-align:center;margin:13px 0 12px}.name b{display:block;font-size:16px;font-weight:600;letter-spacing:1px}.name span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:520px;margin:0 auto 18px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:11px 4px;font-size:12px;border-radius:3px;cursor:pointer}.tabs button.on{background:var(--gold);border-color:var(--gold);color:#1b150c;font-weight:700}
+.note{max-width:580px;margin:0 auto 20px;border-left:2px solid var(--gold);padding:2px 0 2px 12px;color:var(--muted);font-size:12px;line-height:1.8}.note b{color:var(--text);font-weight:600}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 20px}.compare figure{margin:0}.compare img{display:block;width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 18%;border:1px solid var(--line)}.compare figcaption{text-align:center;color:var(--muted);font-size:10px;margin-top:6px}
+h2{font-size:13px;color:var(--gold);letter-spacing:2px;font-weight:600;margin:22px 0 10px;text-align:center}
+a{color:var(--gold);text-decoration:none}footer{text-align:center;color:#6e6559;font-size:10px;line-height:1.8;margin-top:22px}
+@media(min-width:760px){.wrap{display:grid;grid-template-columns:430px 1fr;gap:24px;align-items:start}.tabs{grid-column:1}.info{padding-top:20px}.compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>兔娘造型验证</h1><p>同一角色基底 · 独立生成整套穿搭 · 810×1440</p></header>
+<div class="wrap">
+ <div>
+  <div class="stage" id="stage">
+   <span class="num" id="num">LOOK 00</span>
+   <img class="on" src="base_web.jpg" data-face="base_face.jpg" alt="兔娘原始基底">
+   <img src="black_web.jpg" data-face="black_face.jpg" alt="黑色缎面上衣与藏青百褶裙">
+   <img src="cream_web.jpg" data-face="cream_face.jpg" alt="奶油针织与深灰短裙">
+   <div class="face"><img id="faceImg" src="base_face.jpg" alt="脸部对比"><span>FACE</span></div>
+  </div>
+  <div class="name"><b id="lookName">原始基底</b><span id="lookDesc">象牙白针织上衣 / 炭灰短裤 / 米色凉鞋</span></div>
+  <div class="tabs">
+   <button class="on" data-i="0">00 基底</button>
+   <button data-i="1">01 缎面套装</button>
+   <button data-i="2">02 奶油套装</button>
+  </div>
+ </div>
+ <div class="info">
+  <p class="note"><b>这次验证的重点：</b>同一张原始基底分别独立生成造型，避免在上一张衣服图上继续链式重画。可以切换后重点看五官、脸型、身材比例和服装衔接。</p>
+  <p class="note"><b>当前结论：</b>这不是透明衣服图层，而是整套照片切换。腰部、裙摆和鞋的衔接更自然，但不同图之间仍有轻微五官变化；真正逐件叠加仍需精细分层与修图。</p>
+  <h2>同一位置脸部对照</h2>
+  <div class="compare">
+   <figure><img src="base_face.jpg"><figcaption>00 基底</figcaption></figure>
+   <figure><img src="black_face.jpg"><figcaption>01 缎面</figcaption></figure>
+   <figure><img src="cream_face.jpg"><figcaption>02 奶油</figcaption></figure>
+  </div>
+ </div>
+</div>
+<footer>角色为成年虚拟形象 · 素材仅用于玩法与美术工艺验证</footer>
+</main>
+<script>
+const names=[['原始基底','象牙白针织上衣 / 炭灰短裤 / 米色凉鞋'],['黑色缎面套装','缎面上衣 / 藏青百褶裙 / 黑色高跟鞋'],['奶油针织套装','奶油色针织背心 / 深灰短裙 / 小白鞋']];
+const imgs=[...document.querySelectorAll('#stage > img')],buttons=[...document.querySelectorAll('.tabs button')];
+function show(i){imgs.forEach((im,k)=>im.classList.toggle('on',k===i));buttons.forEach((b,k)=>b.classList.toggle('on',k===i));document.getElementById('num').textContent='LOOK '+String(i).padStart(2,'0');document.getElementById('lookName').textContent=names[i][0];document.getElementById('lookDesc').textContent=names[i][1];document.getElementById('faceImg').src=imgs[i].dataset.face}
+buttons.forEach(b=>b.onclick=()=>show(+b.dataset.i));
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('.face'))return;const cur=buttons.findIndex(b=>b.classList.contains('on'));show((cur+1)%3)});
+</script>
+</body>
+</html>
