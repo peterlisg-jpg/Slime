@@ -192,36 +192,47 @@
   .score-plaque .sp-title{font-family:var(--serif);font-size:12.5px;letter-spacing:2px;color:var(--ivory)}
   .score-plaque .sp-sub{font-size:8.5px;color:var(--muted);letter-spacing:1px;margin-top:3px}
 
-  /* 试衣帘：闭合后才换图，完全打开后才能再次拉杆 */
+  /* 白色试衣帘：全不透光；衬里在双帘合拢后补满中缝，换图窗口绝不露出人物 */
   .curtain{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
-  .curtain .panel{position:absolute;top:0;bottom:0;width:51%;will-change:transform;
-    transition:transform .46s cubic-bezier(.65,0,.25,1);
+  .curtain .liner{position:absolute;inset:0;z-index:0;opacity:0;
     background:
-      repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 15px),
-      linear-gradient(90deg,#090705 0%,#241a10 18%,#3b2b19 42%,#1a120b 68%,#0b0806 100%);
-    box-shadow:0 0 28px #000c}
-  .curtain .panel.left{left:0;border-right:1px solid #9c7a3e;transform:translateX(-101%)}
-  .curtain .panel.right{right:0;border-left:1px solid #9c7a3e;transform:translateX(101%);
+      repeating-linear-gradient(90deg,rgba(116,98,72,.07) 0 2px,rgba(255,255,255,.35) 2px 16px,rgba(139,120,91,.08) 16px 31px),
+      #f2ede4;
+    transition:opacity 0s linear 0s}
+  .curtain .panel{position:absolute;top:0;bottom:0;width:52%;z-index:1;will-change:transform;
+    transition:transform .48s cubic-bezier(.65,0,.25,1);
     background:
-      repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 15px),
-      linear-gradient(270deg,#090705 0%,#241a10 18%,#3b2b19 42%,#1a120b 68%,#0b0806 100%)}
-  .curtain .panel::after{content:"";position:absolute;top:0;bottom:0;width:5px;
-    background:linear-gradient(180deg,#6e5329,#d8ba78 24%,#8d6b34 65%,#e1c78c);opacity:.75}
+      repeating-linear-gradient(90deg,rgba(112,94,67,.12) 0 2px,rgba(255,255,255,.5) 2px 13px,rgba(151,132,103,.12) 13px 29px,rgba(255,255,255,.34) 29px 43px),
+      linear-gradient(90deg,#cfc5b5 0%,#f5f0e7 17%,#fffdf8 43%,#e9e1d5 70%,#c9beac 100%);
+    box-shadow:0 0 26px rgba(64,48,27,.22)}
+  .curtain .panel.left{left:0;border-right:1px solid rgba(151,121,67,.55);transform:translateX(-102%)}
+  .curtain .panel.right{right:0;border-left:1px solid rgba(151,121,67,.55);transform:translateX(102%);
+    background:
+      repeating-linear-gradient(90deg,rgba(112,94,67,.12) 0 2px,rgba(255,255,255,.5) 2px 13px,rgba(151,132,103,.12) 13px 29px,rgba(255,255,255,.34) 29px 43px),
+      linear-gradient(270deg,#cfc5b5 0%,#f5f0e7 17%,#fffdf8 43%,#e9e1d5 70%,#c9beac 100%)}
+  .curtain .panel::after{content:"";position:absolute;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,#a88649,#e2ca91 24%,#b08d4d 65%,#ead5a4);opacity:.8}
   .curtain .panel.left::after{right:0}.curtain .panel.right::after{left:0}
-  .curtain .valance{position:absolute;left:0;right:0;top:0;height:42px;z-index:2;
+  .curtain .valance{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;
     transform:translateY(-105%);transition:transform .38s ease;
-    background:linear-gradient(180deg,#3b2a17,#17100a);border-bottom:1px solid #a48245;
-    box-shadow:0 5px 18px #0009}
+    background:
+      repeating-linear-gradient(90deg,rgba(112,94,67,.1) 0 2px,transparent 2px 18px),
+      linear-gradient(180deg,#f8f4ec,#ddd3c4);
+    border-bottom:1px solid #b18d4d;box-shadow:0 5px 16px rgba(74,55,30,.18)}
+  .curtain.closed .liner{opacity:1;transition:opacity 0s linear .48s}
   .curtain.closed .panel.left,.curtain.closed .panel.right{transform:translateX(0)}
   .curtain.closed .valance{transform:translateY(0)}
   .curtain .curtain-label{position:absolute;left:50%;top:50%;z-index:3;opacity:0;
     transform:translate(-50%,-50%);transition:opacity .2s;
-    color:#e1c78c;font-family:var(--serif);font-size:13px;letter-spacing:5px;white-space:nowrap;
-    text-shadow:0 2px 10px #000}
-  .curtain.closed .curtain-label{opacity:1;transition-delay:.2s}
+    color:#66502e;font-family:var(--serif);font-size:13px;letter-spacing:5px;white-space:nowrap;
+    text-shadow:0 1px 0 #fff}
+  .curtain .curtain-label::before{content:"";display:block;width:34px;height:1px;margin:0 auto 12px;
+    background:linear-gradient(90deg,transparent,#a88649,transparent)}
+  .curtain.closed .curtain-label{opacity:1;transition-delay:.22s}
   .curtain.closed{pointer-events:auto}
   @media(prefers-reduced-motion:reduce){
     .curtain .panel{transition-duration:.01ms}.curtain .valance{transition-duration:.01ms}
+    .curtain.closed .liner{transition-delay:0s}
   }
 
   .overlay{position:fixed;inset:0;z-index:60;background:rgba(5,4,3,.84);backdrop-filter:blur(4px);
@@ -428,7 +439,7 @@
         <div class="sp-meta"><div class="sp-title" id="miniTitle">—</div><div class="sp-sub">点击查看完整评分</div></div>
       </div>
       <div class="curtain" id="curtain" aria-hidden="true">
-        <div class="valance"></div><div class="panel left"></div><div class="panel right"></div>
+        <div class="liner"></div><div class="valance"></div><div class="panel left"></div><div class="panel right"></div>
         <div class="curtain-label" id="curtainLabel">定妆师整理中</div>
       </div>
     </section>
@@ -454,7 +465,7 @@ const PARTS=[
 ];
 const OPTIONS={
  h:[
-  {id:'L',name:'黑长直',t:{s:2,e:3,c:0,f:0}},
+  {id:'L',name:'深棕长卷',t:{s:2,e:3,c:0,f:0}},
   {id:'W',name:'短波波',t:{s:1,e:1,c:3,f:1}}
  ],
  t:[
@@ -469,7 +480,7 @@ const OPTIONS={
 };
 const LOOK_NAMES={
  '':['高马尾基底','00'],
- hL:['黑长直','01'],hW:['短波波','01'],
+ hL:['深棕长卷','01'],hW:['短波波','01'],
  tC:['夜色缎面','02'],bP:['学院百褶','03'],shl:['典藏高跟','04']
 };
 
@@ -600,7 +611,7 @@ const motion=(()=>{
 
 /* 试衣帘状态机：closed 是换图的唯一允许窗口 */
 const curtain=$('curtain');
-const curtainWait=()=>sleep(matchMedia('(prefers-reduced-motion: reduce)').matches?40:490);
+const curtainWait=()=>sleep(matchMedia('(prefers-reduced-motion: reduce)').matches?40:540);
 async function closeCurtain(label){
  $('curtainLabel').textContent=label||'定妆师整理中';
  if(curtain.classList.contains('closed'))return;
@@ -679,7 +690,7 @@ async function pull(){
  // 关键顺序：合帘 → 换图并解码 → 开帘。任何时刻都不会出现双脸交叉淡化。
  await closeCurtain('正在换上 · '+item.name);
  const swapped=await replaceLook(wantedFile);
- await sleep(130);
+ await sleep(380);
  await openCurtain();
  sfx(q.bonus>=8?'good':'pop');
  spinning=false;$('spinBtn').disabled=false;
