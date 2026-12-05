@@ -228,11 +228,11 @@ img{display:block;max-width:100%}
 .filters{display:flex;gap:7px;flex:none;padding:15px 0;overflow-x:auto;scrollbar-width:none}
 .filter{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:10px;color:var(--muted);letter-spacing:1px}
 .filter.active{color:#21180d;background:var(--gold);border-color:var(--gold);font-weight:700}
-.gallery-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:24px}
+.gallery-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;gap:14px;align-content:start;padding-bottom:24px}
 .load-more{grid-column:1/-1;justify-self:center;min-width:220px;margin:10px 0 4px;padding:11px 22px;border:1px solid rgba(216,189,134,.35);border-radius:4px;background:rgba(216,189,134,.07);color:var(--gold);font-size:11px;letter-spacing:1px}
 .load-more:hover{background:rgba(216,189,134,.13)}
-.card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#111216;text-align:left;aspect-ratio:9/14}
-.card img,.card video{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transition:transform .45s;background:#0b0c0f}
+.card{position:relative;align-self:start;width:100%;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#111216;text-align:left;aspect-ratio:9/14}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;transition:transform .45s;background:#0b0c0f;pointer-events:none}
 .card:hover img,.card:hover video{transform:scale(1.035)}
 .card::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(4,5,7,.94));pointer-events:none}
 .card-meta{position:absolute;left:12px;right:12px;bottom:11px;z-index:2}
@@ -534,6 +534,19 @@ const MUSES=[
   {"file":"lan_n20","title":"生日惊喜","theme":"生日礼物","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝长袖薄纱连衣裙","scene":"气球与暖色灯串装饰的生日房间","video":"video/lan_n20.mp4","desc":"捧着系有浅蓝丝带的礼物盒，在蛋糕、气球与灯串前露出幸福明亮的笑容。"}
  ]}
 ];
+// 新增素材按角色放在独立媒体站，规避单个发布包的媒体数量限制；旧素材仍走本站。
+const MEDIA_ROOTS={
+ lin:'https://37nx1ji2f89lztieocv.traesite.cn/',
+ chi:'https://37nx1jlxcpqx5xiopsd.traesite.cn/',
+ su:'https://37nx1jo8b049hhx5pof.traesite.cn/',
+ lan:'https://37nx1jra3kvzs51kg6g.traesite.cn/'
+};
+MUSES.forEach(m=>m.photos.forEach(p=>{
+ if(/_n\d{2}$/.test(p.file)&&MEDIA_ROOTS[m.id]){
+  p.assetBase=MEDIA_ROOTS[m.id];
+  p.video=p.assetBase+p.video;
+ }
+}));
 // 当前版本只展示已成功生成的动态成片；未视频化的海报不进入奖池和图鉴。
 MUSES.forEach(m=>{m.photos=m.photos.filter(p=>p.video);});
 const ALL=MUSES.flatMap(m=>m.photos.map((p,i)=>({...p,muse:m,index:i})));
@@ -549,8 +562,8 @@ let currentMuse=MUSES[0],currentPhoto=currentMuse.photos[0],currentIndex=0;
 let spinning=false,muted=false,toastTimer;
 let grade=null,score=null,galleryFilter='all';
 
-function file(p){return PHOTO_ROOT+p.file+'.jpg';}
-function thumb(p){return PHOTO_ROOT+'thumbs/'+p.file+'.jpg';}
+function file(p){return (p.assetBase||'')+PHOTO_ROOT+p.file+'.jpg';}
+function thumb(p){return (p.assetBase||'')+PHOTO_ROOT+'thumbs/'+p.file+'.jpg';}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
 function markSeen(p){const museId=p.muse?p.muse.id:currentMuse.id;seen.add(museId+':'+p.file);store.set('atelier_v2_seen',[...seen].join(','));updateSeen();}
 function updateSeen(){
@@ -625,6 +638,12 @@ function syncPhoto(p){
   currentPhoto=p;currentIndex=Math.max(0,currentMuse.photos.indexOf(p));
  }
 }
+function syncSaveLink(el,p){
+ const url=p.video||file(p);
+ el.href=url;el.download=currentMuse.name+'-'+p.title+(p.video?'.mp4':'.jpg');
+ if(/^https?:\/\//.test(url)){el.target='_blank';el.rel='noopener';}
+ else el.removeAttribute('target');
+}
 function renderInfo(){
  $('museName').textContent=currentMuse.name;$('museDesc').textContent=currentMuse.desc;$('museEn').textContent=currentMuse.en;
  $('lookTitle').textContent=currentPhoto.title;
@@ -633,8 +652,8 @@ function renderInfo(){
  $('photoNow').textContent=String(currentIndex+1).padStart(2,'0');
  $('photoTotal').textContent=String(currentMuse.photos.length).padStart(2,'0');$('lookNo').textContent=String(currentIndex+1).padStart(2,'0');
  setReel('reelHair',currentPhoto.hair);setReel('reelOutfit',currentPhoto.outfit);setReel('reelScene',currentPhoto.scene);
- $('downloadBtn').href=currentPhoto.video||file(currentPhoto);$('downloadBtn').download=currentMuse.name+'-'+currentPhoto.title+(currentPhoto.video?'.mp4':'.jpg');
- $('viewerDownload').href=currentPhoto.video||file(currentPhoto);$('viewerDownload').download=currentMuse.name+'-'+currentPhoto.title+(currentPhoto.video?'.mp4':'.jpg');
+ syncSaveLink($('downloadBtn'),currentPhoto);
+ syncSaveLink($('viewerDownload'),currentPhoto);
  document.documentElement.style.setProperty('--accent',currentMuse.accent);
 }
 let presentationToken=0;
@@ -712,7 +731,8 @@ function showPhoto(index,opts={}){
 function selectMuse(id){
  if(spinning||id===currentMuse.id)return;
  const m=MUSES.find(x=>x.id===id);m.photos.forEach(preload);
- grade=null;score=null;resetGrade();updateScopeLabel();presentPhoto(m.photos[0],{force:true,manual:true});
+ currentMuse=m;currentIndex=0;currentPhoto=m.photos[0];
+ grade=null;score=null;resetGrade();updateScopeLabel();presentPhoto(currentPhoto,{force:true,manual:true});
 }
 function resetGrade(){
  grade=null;score=null;setReel('reelGrade','—');$('reelGrade').style.setProperty('--qc','var(--gold)');
@@ -842,7 +862,7 @@ function openViewer(){
  }
  $('viewerTitle').textContent=currentPhoto.title;
  $('viewerDesc').textContent=currentMuse.name+' · '+currentPhoto.desc;
- $('viewerDownload').href=currentPhoto.video||file(currentPhoto);$('viewer').classList.add('show');
+ syncSaveLink($('viewerDownload'),currentPhoto);$('viewer').classList.add('show');
 }
 function closeViewer(){
  $('viewer').classList.remove('show');$('viewerImg').src='';
