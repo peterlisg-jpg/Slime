@@ -300,6 +300,82 @@ img{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* V10 人物优先：全幅舞台、悬浮角色与控制台，次要信息全部压缩 */
+.app{position:relative;max-width:1600px;height:100dvh;padding:0;gap:0}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:9;height:58px;padding:11px 22px 8px;border-bottom:0;
+  background:linear-gradient(180deg,rgba(5,6,9,.82),transparent);pointer-events:none}
+.topbar .top-actions{pointer-events:auto}
+.brand-mark{width:27px;height:27px}.brand h1{font-size:19px}.brand p{font-size:7px;margin-top:3px}
+.gallery-btn{height:32px}.icon-btn{width:32px;height:32px}
+.shell{position:relative;display:block;height:100%;min-height:0;--control-w:292px}
+.stage{position:absolute;inset:0;border:0;border-radius:0}
+.hero,.hero-video{left:0;width:calc(100% - var(--control-w) - 24px);height:100%;object-position:center center}
+.motion-badge.show{display:none}
+.score-float{top:122px;left:22px;right:auto}
+.thumbs{scrollbar-width:thin;scrollbar-color:rgba(216,189,134,.38) transparent}
+.thumbs::-webkit-scrollbar{height:4px}
+.thumbs::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+.thumbs::-webkit-scrollbar-thumb{background:rgba(216,189,134,.35);border-radius:99px}
+.stage-top{top:68px;left:22px;right:calc(var(--control-w) + 40px)}
+.photo-index{display:none}
+.roster{position:absolute;left:20px;top:70px;z-index:8;display:block;width:auto;min-height:0}
+.side-label,.roster-note{display:none}
+.muse-grid{display:flex;flex-direction:row;flex:none;gap:7px}
+.muse{width:43px;height:43px;min-height:0;flex:none;padding:0;border-radius:50%;background:rgba(8,9,12,.55);backdrop-filter:blur(8px)}
+.muse .ph{width:100%;height:100%;border-radius:50%}
+.muse .meta{display:none}
+.muse.active::before{display:none}
+.muse.active{box-shadow:0 0 0 2px rgba(216,189,134,.24),0 0 18px rgba(0,0,0,.35)}
+.control{position:absolute;top:66px;right:18px;bottom:auto;z-index:7;width:var(--control-w);max-height:calc(100% - 82px);
+  padding:13px;gap:9px;border-color:rgba(226,205,164,.22);border-radius:7px;
+  background:linear-gradient(165deg,rgba(24,24,29,.9),rgba(10,11,14,.94));backdrop-filter:blur(12px);
+  box-shadow:0 16px 44px rgba(0,0,0,.28)}
+.who{flex:none}.who .kicker{font-size:7px;margin-bottom:4px}.who h2{font-size:23px}.who p{font-size:9px;margin-top:4px}.who .en{font-size:9px}
+.slot-machine{padding:8px}.slot-machine::before{display:none}
+.reel-window{height:54px}.reel-value{font-size:12px}.slot-lamps{margin-top:5px}
+.luck{padding:7px 10px}.luck .lb small{display:none}.luck .score b{font-size:25px}
+.pull{min-height:50px;font-size:13px;letter-spacing:2px}
+.unlimited,.control-foot{display:none}
+.scope-toggle{font-size:8px;line-height:1.45;padding:2px 4px}
+.photo-picker{gap:6px;min-height:0}.picker-head span,.picker-head small{font-size:8px}
+.thumbs{display:flex;grid-auto-flow:unset;grid-auto-columns:unset;gap:5px;overflow-x:auto}
+.thumb{flex:0 0 48px;width:48px;aspect-ratio:3/4}
+.stage-caption{left:26px;right:calc(var(--control-w) + 40px);bottom:24px}
+.stage-caption .eyebrow{font-size:7px;margin-bottom:5px}.stage-caption h2{font-size:23px}.stage-caption p{font-size:9px;margin-top:5px}
+.look-no{font-size:34px}
+
+@media (max-width:1180px){
+  .shell{--control-w:270px}.control{right:12px}.roster{left:14px}.stage-caption{left:18px}
+  .open-pill{display:none}
+}
+@media (max-width:900px),(max-aspect-ratio:5/6){
+  .app{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+  .topbar{position:relative;inset:auto;height:36px;padding:0 2px 4px;background:none;pointer-events:auto}
+  .brand-mark{width:23px;height:23px}.brand h1{font-size:16px}.gallery-btn{height:30px}
+  .shell{display:flex;flex-direction:column;flex:1;height:auto;min-height:0;gap:6px}
+  .stage{position:relative;inset:auto;flex:1;min-height:170px;border:1px solid var(--line2);border-radius:5px}
+  .hero,.hero-video{right:0;width:100%}
+  .stage-top{top:9px;left:auto;right:9px}
+  .score-float{top:52px;right:11px;left:auto}
+  .roster{top:9px;left:9px}
+  .muse-grid{gap:5px}.muse{width:37px;height:37px}
+  .stage-caption{left:14px;right:14px;bottom:12px}
+  .stage-caption h2{font-size:18px}.stage-caption p{font-size:8px}.look-no{font-size:31px}
+  .control{position:relative;top:auto;right:auto;width:auto;max-height:none;flex:none;display:grid;
+    grid-template-columns:minmax(0,1.4fr) minmax(112px,.8fr);align-items:stretch;gap:6px;
+    padding:8px 9px;border-radius:5px;background:linear-gradient(165deg,rgba(24,24,29,.96),rgba(13,14,18,.98));backdrop-filter:none;box-shadow:none}
+  .who,.luck,.photo-picker,.control-foot,.unlimited{display:none}
+  .slot-machine{padding:6px}.reel-window{height:44px}.reel-value{font-size:10px}.reel-label{font-size:8px;margin-bottom:4px}
+  .slot-lamps{margin-top:4px}
+  .pull{min-height:66px;height:100%;padding:7px 4px;font-size:12px;line-height:1.45}
+  .pull small{font-size:6px;letter-spacing:1px}
+  .scope-toggle{grid-column:1/-1;padding:0;border:0;font-size:8px;line-height:1.35}
+}
+@media (max-width:900px) and (max-height:700px){
+  .topbar{height:32px}.muse{width:32px;height:32px}.reel-window{height:38px}.pull{min-height:58px}
+  .control{padding:7px 9px;gap:5px}.stage-caption p{display:none}
+}
 </style>
 </head>
 <body>
