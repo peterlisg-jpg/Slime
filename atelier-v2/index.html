@@ -65,12 +65,13 @@ img{display:block;max-width:100%}
 
 /* 主舞台：背景是同张照片的虚化层，保证完整全身可见 */
 .stage{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line2);border-radius:7px;background:#0c0d11;isolation:isolate}
-.stage-bg{position:absolute;inset:-24px;z-index:-2;background-size:cover;background-position:center;filter:blur(30px) brightness(.38) saturate(.8);transform:scale(1.08);transition:background-image .2s}
+.stage-bg{position:absolute;inset:-24px;z-index:-2;background-size:cover;background-position:center;filter:blur(30px) brightness(.38) saturate(.8);transform:scale(1.08);opacity:1;transition:background-image .2s,opacity .18s ease}
+.stage.changing .stage-bg{opacity:0}
 .stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(5,6,9,.55) 0%,transparent 22%,transparent 62%,rgba(5,6,9,.88) 100%),
              linear-gradient(90deg,rgba(5,6,9,.25),transparent 22%,transparent 78%,rgba(5,6,9,.25))}
 .hero{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:1;transition:opacity .16s ease}
-.hero.switching{opacity:.16}
+.hero.switching{opacity:0;transition:opacity .1s linear}
 .hero-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .28s ease;pointer-events:none}
 .hero-video.playing{opacity:1}
 .motion-badge{position:absolute;left:17px;top:57px;z-index:3;display:none;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(243,229,198,.22);border-radius:999px;background:rgba(8,9,12,.4);backdrop-filter:blur(7px);font-size:7px;letter-spacing:1.4px;color:rgba(243,229,198,.82)}
@@ -472,12 +473,27 @@ function updateSeen(){
  document.querySelectorAll('.thumb').forEach((el,i)=>el.classList.toggle('is-seen',seen.has(currentMuse.id+':'+currentMuse.photos[i].file)));
 }
 const posterCache=new Map(),videoWarmers=new Map();
-function preload(p){
+function loadPosterImage(p){
  if(posterCache.has(p.file))return posterCache.get(p.file);
- const im=new Image();im.src=file(p);
- const ready=new Promise(resolve=>{im.onload=()=>resolve(true);im.onerror=()=>resolve(false);});
- posterCache.set(p.file,ready);return ready;
+ const url=file(p);
+ const ready=new Promise(resolve=>{
+  const im=new Image();let done=false,timer;
+  const finish=async ok=>{
+   if(done)return;done=true;clearTimeout(timer);
+   if(ok&&im.decode){try{await im.decode();}catch(_){/* onload 已确认图片可用 */}}
+   resolve(!!ok&&im.naturalWidth>0);
+  };
+  im.onload=()=>finish(true);im.onerror=()=>finish(false);
+  im.src=url;
+  // 网络异常时也不能让帘子永久关闭；超时后由视频或错误提示接管。
+  timer=setTimeout(()=>finish(im.naturalWidth>0),8000);
+ });
+ posterCache.set(p.file,ready);
+ ready.then(ok=>{if(!ok&&posterCache.get(p.file)===ready)posterCache.delete(p.file);});
+ return ready;
 }
+function preload(p){return loadPosterImage(p);}
+function nextPaint(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
 function primeVideo(p){
  if(!p.video||videoWarmers.has(p.file))return;
  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=p.video;v.load();
@@ -535,41 +551,67 @@ function stopMotion(){
 }
 function prepareMotion(p,token){
  const v=$('heroVideo');
- if(!p.video){stopMotion();return;}
- v.poster=file(p);v.src=p.video;v.load();
- const reveal=()=>{
-  if(token!==presentationToken||v.paused)return;
-  v.classList.add('playing');$('motionBadge').classList.add('show');
- };
- v.addEventListener('playing',reveal,{once:true});
- v.play().then(reveal).catch(()=>{
-  // 自动播放暂时失败时保留高清海报；数据就绪后再尝试一次。
-  const retry=()=>{if(token===presentationToken)v.play().then(reveal).catch(()=>{});};
-  v.addEventListener('canplay',retry,{once:true});
- });
-}
-function loadPosterImage(p){
+ if(!p.video){stopMotion();return Promise.resolve(false);}
+ v.classList.remove('playing');v.poster=file(p);v.src=p.video;v.load();
  return new Promise(resolve=>{
-  const img=$('hero');let done=false;
-  const finish=ok=>{if(done)return;done=true;img.onload=null;img.onerror=null;resolve(ok);};
-  img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=file(p);
-  if(img.complete)finish(!!img.naturalWidth);setTimeout(()=>finish(!!img.naturalWidth),1200);
+  let done=false;
+  const cleanup=()=>{
+   v.removeEventListener('loadeddata',reveal);v.removeEventListener('canplay',reveal);
+   v.removeEventListener('playing',reveal);v.removeEventListener('error',failed);
+  };
+  const finish=ready=>{if(done)return;done=true;cleanup();resolve(ready);};
+  const failed=()=>{if(token===presentationToken)finish(false);};
+  function reveal(){
+   if(token!==presentationToken){finish(false);return;}
+   // readyState >= 2 表示当前帧已有可显示数据，避免开帘时仍是旧帧或黑屏。
+   if(v.readyState<2)return;
+   v.classList.add('playing');$('motionBadge').classList.add('show');finish(true);
+  }
+  v.addEventListener('loadeddata',reveal);v.addEventListener('canplay',reveal);
+  v.addEventListener('playing',reveal);v.addEventListener('error',failed);
+  if(v.readyState>=2)reveal();
+  const attempt=()=>{if(token===presentationToken)v.play().catch(()=>{});};
+  attempt();
+  v.addEventListener('canplay',attempt,{once:true});
  });
 }
 async function presentPhoto(p,opts={}){
  if(spinning&&!opts.force)return;
  const token=++presentationToken;
+ const covered=curtain.classList.contains('closed');
  syncPhoto(p);renderMuses();renderInfo();renderThumbs();markSeen(p);
  stopMotion();
- const img=$('hero');img.classList.add('switching');
- const ok=await loadPosterImage(p);
+ const img=$('hero');
+ // 合帘换衣时先隐藏旧图和旧背景；新内容解码完成前绝不重新开帘。
+ if(covered||!img.getAttribute('src')){
+  img.classList.add('switching');$('stage').classList.add('changing');
+ }
+ const posterReady=loadPosterImage(p);
+ const motionReady=prepareMotion(p,token);
+ const ok=await posterReady;
  if(token!==presentationToken)return;
- if(ok)$('stageBg').style.backgroundImage=`url("${file(p)}")`;
- else toast('图片加载失败，请检查网络后重试');
- requestAnimationFrame(()=>img.classList.remove('switching'));
- await prepareMotion(p,token);
+ if(ok){
+  img.src=file(p);
+  try{if(img.decode)await img.decode();}catch(_){/* 预加载已成功，缓存图可直接显示 */}
+  if(token!==presentationToken)return;
+  $('stageBg').style.backgroundImage=`url("${file(p)}")`;
+ }else{
+  // 加载失败时也不能保留上一套画面。
+  img.removeAttribute('src');
+  $('stageBg').style.backgroundImage='none';
+  toast('写真加载失败，请检查网络后重试');
+ }
+ img.classList.remove('switching');$('stage').classList.remove('changing');
+ // 等新海报实际完成一次绘制，再允许 pull() 打开帘子。
+ await nextPaint();
+ if(opts.waitForMotion&&p.video){
+  await Promise.race([motionReady,sleep(700)]);
+  if(token!==presentationToken)return;
+  await nextPaint();
+ }
  if(opts.manual){resetGrade();sfx('pop');}
  currentMuse.photos.forEach(preload);
+ return {posterReady:ok,motionReady};
 }
 function showPhoto(index,opts={}){
  return presentPhoto(currentMuse.photos[index],opts);
@@ -639,8 +681,7 @@ async function pull(){
  grade=nextGrade;score=Math.floor(nextGrade.min+Math.random()*(nextGrade.max-nextGrade.min+1));
  if(nextGrade.id==='SSR')confettiBurst(70);else if(nextGrade.id==='SR')confettiBurst(28);
  await closeCurtain('穿搭已选定 · 正在换上 '+nextPhoto.outfit);
- await presentPhoto(nextPhoto,{force:true});
- await sleep(90);
+ await presentPhoto(nextPhoto,{force:true,waitForMotion:true});
  await openCurtain();
  setReel('reelGrade',grade.id);$('reelGrade').style.setProperty('--qc',grade.color);
  $('scoreVal').textContent=score;$('scoreVal').style.color=grade.color;$('gradeVal').textContent=grade.label;
