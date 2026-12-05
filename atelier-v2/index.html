@@ -376,6 +376,76 @@ img{display:block;max-width:100%}
   .topbar{height:32px}.muse{width:32px;height:32px}.reel-window{height:38px}.pull{min-height:58px}
   .control{padding:7px 9px;gap:5px}.stage-caption p{display:none}
 }
+
+/* V11 桌面左栏竖排：角色、slot、评分、PULL；右侧全部留给写真 */
+@media (min-width:901px) and (min-aspect-ratio:5/6){
+  .app{max-width:none}
+  .shell{--rail-w:304px}
+  .hero,.hero-video{left:var(--rail-w);width:calc(100% - var(--rail-w));height:100%}
+  .roster{top:64px;left:16px;width:calc(var(--rail-w) - 32px)}
+  .muse-grid{flex-direction:column;gap:6px}
+  .muse{width:100%;height:42px;border-radius:4px}
+  .muse .ph{width:42px;height:42px;border-radius:0}
+  .muse .meta{display:flex;flex:1;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:0 11px}
+  .muse .meta b{font-size:14px;letter-spacing:2px;white-space:nowrap}
+  .muse .meta span{display:none}
+  .reel-label{white-space:nowrap;letter-spacing:1px}
+  .muse .meta small{font-size:8px;white-space:nowrap}
+  .muse.active::before{display:block;top:8px;bottom:8px}
+  .control{top:260px;left:16px;right:auto;width:calc(var(--rail-w) - 32px);max-height:calc(100% - 276px);padding:12px;gap:9px}
+  .control .who{display:none}
+  .stage-top{top:70px;left:calc(var(--rail-w) + 20px);right:22px}
+  .score-float{top:72px;left:calc(var(--rail-w) + 20px)}
+  .stage-caption{left:calc(var(--rail-w) + 26px);right:28px;bottom:22px}
+  .thumbs .thumb{flex-basis:44px;width:44px}
+}
+@media (min-width:901px) and (max-width:1180px) and (min-aspect-ratio:5/6){
+  .shell{--rail-w:278px}
+  .control{padding:10px}.reel-value{font-size:11px}.pull{font-size:12px}
+}
+@media (min-width:901px) and (max-height:760px) and (min-aspect-ratio:5/6){
+  .roster{top:58px}.muse{height:35px}.muse .ph{width:35px;height:35px}
+  .control{top:222px;max-height:calc(100% - 236px);padding:9px;gap:7px}
+  .control .photo-picker{display:none}
+  .slot-machine{padding:7px}.reel-window{height:48px}.luck{padding:6px 9px}
+  .pull{min-height:46px}.scope-toggle{font-size:7px}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .app{gap:4px;padding-bottom:6px}
+  .shell{display:block;flex:1;min-height:0}
+  .stage{position:absolute;inset:0}
+  .hero,.hero-video{width:100%;height:100%;object-fit:cover;object-position:28% center}
+  .roster{top:10px;left:9px;width:126px}
+  .muse-grid{flex-direction:column;gap:5px}
+  .muse{width:126px;height:36px;border-radius:4px;background:rgba(8,9,12,.68)}
+  .muse .ph{width:36px;height:36px}
+  .muse .meta{display:flex;flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding:0 8px}
+  .muse .meta b{display:block;font-size:11px;letter-spacing:1px;white-space:nowrap}
+  .muse .meta small{display:none}
+  .muse .meta span{display:none}
+  .muse.active::before{display:block;top:7px;bottom:7px}
+  .control{position:absolute;left:9px;bottom:12px;width:132px;max-height:none;display:flex;flex-direction:column;gap:6px;
+    padding:7px;border-radius:6px;background:rgba(10,11,15,.8);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.3)}
+  .slot-machine{width:100%;padding:6px}
+  .reels{display:flex;flex-direction:column;gap:4px}
+  .reel{display:flex;align-items:center;gap:4px;min-width:0}
+  .reel-label{flex:0 0 25px;margin:0;font-size:7px;letter-spacing:0}
+  .reel-label::before{display:none}
+  .reel-window{flex:1;height:31px;min-width:0}
+  .reel-value{font-size:8px;line-height:1.2;white-space:nowrap;text-overflow:ellipsis}
+  .slot-lamps{display:none}
+  .pull{width:100%;min-height:54px;height:auto;padding:7px 3px;font-size:10px;line-height:1.4;letter-spacing:1px}
+  .pull small{font-size:5.5px;letter-spacing:.5px}
+  .scope-toggle{display:block;width:100%;padding:0;border:0;font-size:7px;line-height:1.45;text-align:center}
+  .stage-caption{left:150px;right:12px;bottom:16px}
+  .stage-caption .eyebrow,.stage-caption p,.look-no{display:none}
+  .stage-caption h2{font-size:17px;letter-spacing:2px}
+  .score-float{top:52px;right:10px}
+}
+@media (max-width:360px) and (orientation:portrait){
+  .roster{width:112px}.muse{width:112px}.control{width:120px}
+  .stage-caption{left:136px}.muse .meta small{display:none}
+}
 </style>
 </head>
 <body>
@@ -610,6 +680,29 @@ const MUSES=[
   {"file":"lan_n20","title":"生日惊喜","theme":"生日礼物","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝长袖薄纱连衣裙","scene":"气球与暖色灯串装饰的生日房间","video":"video/lan_n20.mp4","desc":"捧着系有浅蓝丝带的礼物盒，在蛋糕、气球与灯串前露出幸福明亮的笑容。"}
  ]}
 ];
+const SPECIAL_PHOTOS={
+ lin:[
+  {"file":"lin_s01","title":"旋梯夜色","theme":"黑色丝绒晚礼服","hair":"黑长直齐刘海","outfit":"黑色露肩丝绒高开叉晚礼服与珍珠耳饰","scene":"水晶吊灯、石材台阶与深色木扶手环绕的酒店古典旋梯","video":"video/lin_s01.mp4","desc":"她立于暖灯笼罩的旋梯上，指尖轻撩长发，在黑色丝绒的沉静光泽中回眸微笑。"},
+  {"file":"lin_s02","title":"蓝调酒红","theme":"酒红缎面长裙","hair":"黑长直齐刘海","outfit":"酒红色缎面荡领拖地长裙与小巧耳饰","scene":"蓝调暮色、城市灯火与暖色壁灯交织的石栏露台","video":"video/lin_s02.mp4","desc":"晚风轻拂蓝调露台，她倚着石栏理顺发丝，酒红缎面随侧身动作流转柔光。"},
+  {"file":"lin_s03","title":"翡翠画廊","theme":"祖母绿挂脖礼服","hair":"黑长直齐刘海","outfit":"祖母绿修身挂脖缎面拖地礼服与精致耳饰","scene":"金色画框、雕塑与暖色射灯环绕的美术馆晚宴展厅","video":"video/lin_s03.mp4","desc":"她站在油画与雕塑之间轻拢长发，祖母绿裙摆映着暖色灯光，优雅转身浅笑。"}
+ ],
+ chi:[
+  {"file":"chi_s01","title":"雨夜锋芒","theme":"黑色皮衣式胸衣与披肩西装","hair":"黑长直齐刘海","outfit":"黑色皮衣式修身胸衣、黑色高领长袖、披肩黑西装、高腰长裤与黑色短靴","scene":"冷蓝与暖红霓虹映照的雨夜都市街头","video":"video/chi_s01.mp4","desc":"冷蓝雨幕里，她轻撩长发，披肩西装与利落长裤衬出红唇间的冷艳自信。"},
+  {"file":"chi_s02","title":"鎏金绛影","theme":"深红缎面高开叉晚礼服","hair":"黑长直齐刘海","outfit":"深红缎面单肩高开叉晚礼服、深色高跟鞋与小巧耳饰","scene":"金色灯光与水晶吊灯辉映的酒店长廊","video":"video/chi_s02.mp4","desc":"深红缎面掠过金色长廊，她轻理发丝、优雅转身，红唇间浮起含蓄浅笑。"},
+  {"file":"chi_s03","title":"天台银辉","theme":"黑色单肩长裙与金属腰饰","hair":"黑长直齐刘海","outfit":"黑色单肩高开叉长裙、银色几何金属腰饰与黑色高跟凉鞋","scene":"蓝紫霓虹笼罩的都市高空天台","video":"video/chi_s03.mp4","desc":"霓虹与晚风环绕天台，她撩起长发轻轻转身，银色腰饰映出冷冽光芒。"}
+ ],
+ su:[
+  {"file":"su_s01","title":"雕屏兰影","theme":"深青刺绣旗袍","hair":"黑长直齐刘海，古典半盘髻","outfit":"深青描金兰草刺绣长袖旗袍，优雅侧开叉","scene":"中式雕花木屏、红木香几与袅袅青烟","video":"video/su_s01.mp4","desc":"雕屏与兰草金纹相映，她执团扇轻掠鬓发，深青旗袍衬出温婉从容的东方韵味。"},
+  {"file":"su_s02","title":"月门花影","theme":"玫粉汉服庭院","hair":"黑长直齐刘海，古典半盘髻缀粉色花饰","outfit":"玫粉高领宽袖刺绣上衣，搭配粉白相间长裙","scene":"白墙月洞门、海棠花枝与青石庭院","video":"video/su_s02.mp4","desc":"月洞门前花瓣轻落，她双手执扇，在微风与花香中缓缓转身，笑意清甜温柔。"},
+  {"file":"su_s03","title":"暖斋茶韵","theme":"象牙白旗袍晚宴","hair":"黑长直齐刘海，古典半盘髻配珍珠发饰","outfit":"象牙白描金梅竹刺绣长袖旗袍式晚宴长裙","scene":"暖色书斋、红木书架花窗与青瓷茶具","video":"video/su_s03.mp4","desc":"暖光落在描金衣纹与线装书上，她轻捧青瓷茶盏，抬眼浅笑，满室书香静谧。"}
+ ],
+ lan:[
+  {"file":"lan_s01","title":"蓝调游艇","theme":"宝蓝缎面礼服与游艇码头暮色","hair":"冰蓝长直发齐刘海与蓝宝石耳饰","outfit":"宝蓝色露肩缎面高开叉礼服与银色高跟凉鞋","scene":"暮色中的游艇码头木质栈桥","video":"video/lan_s01.mp4","desc":"她立于游艇旁轻撩冰蓝长发，宝蓝缎面与晚霞、灯火相映，缓缓侧身回眸，笑容明艳而从容。"},
+  {"file":"lan_s02","title":"落日白裙","theme":"白色挂脖长裙与海边落日","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"白色挂脖式修身落地长裙","scene":"金色落日下的海边沙滩","video":"video/lan_s02.mp4","desc":"海浪轻漫沙滩，她一手轻提裙摆、一手撩起被海风扬起的蓝发，转身回眸时，白裙与笑意都染上落日金光。"},
+  {"file":"lan_s03","title":"紫庭灯影","theme":"淡紫刺绣旗袍与中式灯会庭院","hair":"冰蓝长直发齐刘海与淡紫花朵发饰","outfit":"淡紫兰草蝴蝶刺绣现代旗袍","scene":"花灯与月洞门映照的中式庭院","video":"video/lan_s03.mp4","desc":"她手提一盏暖光小花灯，轻撩蓝发含笑而立，淡紫旗袍上的兰草与蝴蝶刺绣，在回廊灯影里更显清雅。"}
+ ]
+};
+MUSES.forEach(m=>m.photos.push(...(SPECIAL_PHOTOS[m.id]||[])));
 // 新增素材按角色放在独立媒体站，规避单个发布包的媒体数量限制；旧素材仍走本站。
 const MEDIA_ROOTS={
  lin:'https://37nx1ji2f89lztieocv.traesite.cn/',
@@ -617,9 +710,13 @@ const MEDIA_ROOTS={
  su:'https://37nx1jo8b049hhx5pof.traesite.cn/',
  lan:'https://37nx1jra3kvzs51kg6g.traesite.cn/'
 };
+const SPECIAL_MEDIA_ROOT='https://37nxfrmssbyy73vvcsz.traesite.cn/';
 MUSES.forEach(m=>m.photos.forEach(p=>{
  if(/_n\d{2}$/.test(p.file)&&MEDIA_ROOTS[m.id]){
   p.assetBase=MEDIA_ROOTS[m.id];
+  p.video=p.assetBase+p.video;
+ }else if(/_s\d{2}$/.test(p.file)){
+  p.assetBase=SPECIAL_MEDIA_ROOT;
   p.video=p.assetBase+p.video;
  }
 }));
