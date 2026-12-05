@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='none' stroke='%23d8bd86'/%3E%3C/svg%3E">
+<title>女神衣橱 · 写真机</title>
+<style>
+:root{
+  --bg:#090a0d;--panel:rgba(18,19,24,.86);--panel2:#111217;
+  --line:rgba(226,205,164,.16);--line2:rgba(226,205,164,.36);
+  --gold:#d8bd86;--hi:#f3e5c6;--muted:#a7a29a;--faint:#716e68;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --num:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);color:var(--hi);background:
+  radial-gradient(900px 600px at 72% -10%,rgba(112,132,160,.13),transparent 62%),
+  radial-gradient(700px 500px at 0% 100%,rgba(183,146,91,.07),transparent 65%),var(--bg)}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+img{display:block;max-width:100%}
+.app{height:100dvh;max-width:1500px;margin:auto;padding:16px 26px 14px;display:flex;flex-direction:column;gap:13px}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex:none;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:34px;height:34px;color:var(--gold);flex:none}
+.brand h1{font-family:var(--serif);font-size:22px;letter-spacing:5px;font-weight:700;line-height:1.1}
+.brand p{font-size:8px;letter-spacing:3.4px;color:var(--faint);margin-top:5px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.open-pill{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:1px;color:var(--muted);
+  border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+.open-pill i{width:5px;height:5px;border-radius:50%;background:#9fc5ae;box-shadow:0 0 8px #9fc5ae88}
+.gallery-btn{height:34px;padding:0 14px;border:1px solid var(--line2);border-radius:3px;color:var(--hi);
+  font-size:11px;letter-spacing:2px;display:flex;align-items:center;gap:8px;transition:.2s}
+.gallery-btn:hover{background:rgba(216,189,134,.09);border-color:var(--gold)}
+.gallery-btn b{font-family:var(--num);font-weight:400;color:var(--gold);font-size:13px}
+.icon-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold)}
+.icon-btn:hover{border-color:var(--line2)}
+.icon-btn svg{width:15px;height:15px}
+.shell{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(360px,1fr) 318px;gap:16px}
+
+/* 角色阵容 */
+.roster{min-height:0;display:flex;flex-direction:column;gap:9px}
+.side-label{display:flex;align-items:center;justify-content:space-between;flex:none;height:20px}
+.side-label span{font-family:var(--serif);font-size:11px;letter-spacing:3px;color:var(--gold)}
+.side-label small{font-family:var(--num);font-size:9px;letter-spacing:1px;color:var(--faint)}
+.muse-grid{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:9px}
+.muse{position:relative;min-height:0;display:flex;align-items:stretch;text-align:left;overflow:hidden;
+  border:1px solid var(--line);border-radius:5px;background:var(--panel);transition:border-color .22s,background .22s}
+.muse:hover{border-color:var(--line2)}
+.muse.active{border-color:var(--gold);background:linear-gradient(100deg,rgba(216,189,134,.14),rgba(18,19,24,.9) 72%)}
+.muse.active::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;background:var(--gold)}
+.muse .ph{width:76px;flex:none;overflow:hidden;background:#1d1c1d}
+.muse .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform .45s;filter:saturate(.86)}
+.muse:hover .ph img,.muse.active .ph img{transform:scale(1.045);filter:saturate(1)}
+.muse .meta{min-width:0;padding:13px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.muse .meta b{font-family:var(--serif);font-size:16px;letter-spacing:2px;font-weight:600}
+.muse .meta span{font-size:9px;color:var(--muted);letter-spacing:1px;white-space:nowrap}
+.muse .meta small{font-family:var(--num);font-size:9px;color:var(--faint);letter-spacing:1px}
+.muse.active .meta small{color:var(--gold)}
+.roster-note{flex:none;font-size:9px;line-height:1.7;color:var(--faint);letter-spacing:.4px;padding:0 2px}
+
+/* 主舞台：背景是同张照片的虚化层，保证完整全身可见 */
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line2);border-radius:7px;background:#0c0d11;isolation:isolate}
+.stage-bg{position:absolute;inset:-24px;z-index:-2;background-size:cover;background-position:center;filter:blur(30px) brightness(.38) saturate(.8);transform:scale(1.08);transition:background-image .2s}
+.stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,6,9,.55) 0%,transparent 22%,transparent 62%,rgba(5,6,9,.88) 100%),
+             linear-gradient(90deg,rgba(5,6,9,.25),transparent 22%,transparent 78%,rgba(5,6,9,.25))}
+.hero{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:1;transition:opacity .16s ease}
+.hero.switching{opacity:.16}
+.hero-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .28s ease;pointer-events:none}
+.hero-video.playing{opacity:1}
+.motion-badge{position:absolute;left:17px;top:57px;z-index:3;display:none;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(243,229,198,.22);border-radius:999px;background:rgba(8,9,12,.4);backdrop-filter:blur(7px);font-size:7px;letter-spacing:1.4px;color:rgba(243,229,198,.82)}
+.motion-badge.show{display:flex}.motion-badge i{width:4px;height:4px;border-radius:50%;background:#b6d7c2;box-shadow:0 0 7px #b6d7c2;animation:livePulse 1.8s ease infinite}
+@keyframes livePulse{50%{opacity:.35}}
+.stage-top{position:absolute;top:15px;left:17px;right:15px;z-index:3;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.photo-index{font-family:var(--num);font-size:10px;letter-spacing:2px;color:rgba(243,229,198,.82);text-shadow:0 1px 8px #000}
+.photo-index b{font-size:18px;font-weight:400;color:#fff}
+.stage-tools{display:flex;gap:7px;pointer-events:auto}
+.round-btn{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(243,229,198,.28);
+  background:rgba(8,9,12,.36);color:var(--hi);backdrop-filter:blur(8px);transition:.2s}
+.round-btn:hover{border-color:var(--gold);background:rgba(8,9,12,.65)}
+.round-btn svg{width:14px;height:14px}
+.stage-caption{position:absolute;left:22px;right:22px;bottom:19px;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none}
+.stage-caption .eyebrow{font-size:8px;letter-spacing:3px;color:var(--gold);margin-bottom:7px}
+.stage-caption h2{font-family:var(--serif);font-size:25px;letter-spacing:4px;font-weight:600;text-shadow:0 2px 16px #000}
+.stage-caption p{font-size:10px;color:rgba(243,229,198,.7);letter-spacing:1.4px;margin-top:7px}
+.look-no{font-family:var(--num);font-size:42px;line-height:.8;color:rgba(243,229,198,.22);letter-spacing:-2px}
+.score-float{position:absolute;right:17px;top:58px;z-index:3;display:none;align-items:baseline;gap:5px;
+  padding:8px 11px;border:1px solid rgba(216,189,134,.4);border-radius:3px;background:rgba(9,10,13,.66);backdrop-filter:blur(8px)}
+.score-float.show{display:flex}
+.score-float b{font-family:var(--num);font-size:25px;font-weight:400;color:var(--hi)}
+.score-float span{font-size:9px;color:var(--gold);letter-spacing:1px}
+.flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+.stage.shoot .flash{animation:flash .5s ease}
+@keyframes flash{0%{opacity:0}18%{opacity:.22}100%{opacity:0}}
+
+/* 控制台 */
+.control{min-height:0;overflow:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(165deg,rgba(24,24,29,.94),rgba(13,14,18,.96));padding:17px;display:flex;flex-direction:column;gap:13px}
+.control::-webkit-scrollbar{display:none}
+.who{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.who .kicker{font-size:8px;letter-spacing:2.6px;color:var(--faint);margin-bottom:6px}
+.who h2{font-family:var(--serif);font-size:27px;letter-spacing:4px;font-weight:600;line-height:1.1}
+.who p{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:7px}
+.who .en{font-family:var(--num);font-size:11px;letter-spacing:1.5px;color:var(--gold-dim,#8a7040);padding-top:4px}
+.reels{display:grid;grid-template-columns:.9fr 1.35fr 1fr .62fr;gap:6px}
+.reel{min-width:0}
+.reel-label{text-align:center;font-size:8px;letter-spacing:2px;color:var(--faint);margin-bottom:6px}
+.reel-window{position:relative;height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid rgba(216,189,134,.2);border-radius:3px;background:linear-gradient(180deg,#090a0d,#1a191b 50%,#090a0d)}
+.reel-window::before,.reel-window::after{content:"";position:absolute;left:4px;right:4px;height:1px;z-index:2;
+  background:linear-gradient(90deg,transparent,rgba(216,189,134,.55),transparent)}
+.reel-window::before{top:9px}.reel-window::after{bottom:9px}
+.reel-value{font-size:10px;line-height:1.45;text-align:center;color:var(--hi);padding:0 4px;letter-spacing:.4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reel.quality .reel-value{font-family:var(--num);font-size:22px;color:var(--qc,var(--gold))}
+.reel-window.spinning .reel-value{filter:blur(1.8px);animation:jitter .09s linear infinite alternate}
+@keyframes jitter{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+.luck{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:rgba(216,189,134,.045)}
+.luck .lb{font-size:9px;color:var(--muted);letter-spacing:1.4px}
+.luck .lb small{display:block;font-size:8px;color:var(--faint);margin-top:4px;letter-spacing:.5px}
+.luck .score{display:flex;align-items:baseline;gap:7px}
+.luck .score b{font-family:var(--num);font-size:30px;line-height:1;font-weight:400;color:var(--gold-hi,var(--hi))}
+.luck .score span{font-size:10px;color:var(--gold);letter-spacing:1px}
+.pull{width:100%;min-height:52px;flex:none;border:1px solid #f0d9a7;border-radius:3px;color:#20180d;
+  background:linear-gradient(180deg,#efd9a4,#d3b374 52%,#ad8948);box-shadow:0 3px 0 #66502b,0 9px 24px rgba(0,0,0,.35);
+  font-size:14px;font-weight:800;letter-spacing:4px;transition:transform .08s,box-shadow .08s,filter .2s}
+.pull:hover{filter:brightness(1.05)}
+.pull:active{transform:translateY(2px);box-shadow:0 1px 0 #66502b}
+.pull:disabled{filter:grayscale(.4) brightness(.72);cursor:wait}
+.pull small{display:block;font-size:7px;letter-spacing:2.4px;margin-top:3px;opacity:.62;font-weight:700}
+.unlimited{text-align:center;font-size:8.5px;color:var(--faint);letter-spacing:.6px;margin-top:-4px}
+.scope-toggle{font-size:8px;color:var(--muted);line-height:1.5;letter-spacing:.3px;text-align:center;padding:3px 6px;border-bottom:1px dotted var(--line);align-self:center}
+.scope-toggle:hover{color:var(--gold)}
+.photo-picker{display:flex;flex-direction:column;gap:8px;min-height:0}
+.picker-head{display:flex;align-items:center;justify-content:space-between}
+.picker-head span{font-size:9px;color:var(--muted);letter-spacing:2px}
+.picker-head small{font-family:var(--num);font-size:9px;color:var(--faint)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumb{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#0b0c0f;text-align:left}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:.25s}
+.thumb:hover img{transform:scale(1.06)}
+.thumb.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,189,134,.25) inset}
+.thumb span{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 4px;font-size:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#f5ecdc;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.thumb .seen{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;box-shadow:0 0 5px #000}
+.thumb.is-seen .seen,.thumb .seen.on{opacity:1}
+.control-foot{font-size:8px;line-height:1.7;color:var(--faint);text-align:center;letter-spacing:.4px}
+
+/* 图鉴 / 大图 */
+/* 换装白帘：双层遮挡，只有完全闭合后才切换照片或视频 */
+.curtain{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.curtain .liner{position:absolute;inset:0;z-index:0;opacity:0;background:
+  repeating-linear-gradient(90deg,rgba(116,98,72,.07) 0 2px,rgba(255,255,255,.35) 2px 16px,rgba(139,120,91,.08) 16px 31px),#f2ede4}
+.curtain .panel{position:absolute;top:0;bottom:0;width:52%;z-index:1;will-change:transform;transition:transform .32s cubic-bezier(.65,0,.25,1);
+  background:repeating-linear-gradient(90deg,rgba(112,94,67,.12) 0 2px,rgba(255,255,255,.5) 2px 13px,rgba(151,132,103,.12) 13px 29px,rgba(255,255,255,.34) 29px 43px),
+  linear-gradient(90deg,#cfc5b5 0%,#f5f0e7 17%,#fffdf8 43%,#e9e1d5 70%,#c9beac 100%);box-shadow:0 0 26px rgba(64,48,27,.22)}
+.curtain .panel.left{left:0;border-right:1px solid rgba(151,121,67,.55);transform:translateX(-102%)}
+.curtain .panel.right{right:0;border-left:1px solid rgba(151,121,67,.55);transform:translateX(102%);
+  background:repeating-linear-gradient(90deg,rgba(112,94,67,.12) 0 2px,rgba(255,255,255,.5) 2px 13px,rgba(151,132,103,.12) 13px 29px,rgba(255,255,255,.34) 29px 43px),
+  linear-gradient(270deg,#cfc5b5 0%,#f5f0e7 17%,#fffdf8 43%,#e9e1d5 70%,#c9beac 100%)}
+.curtain .panel::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#a88649,#e2ca91 24%,#b08d4d 65%,#ead5a4);opacity:.8}
+.curtain .panel.left::after{right:0}.curtain .panel.right::after{left:0}
+.curtain .valance{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;transform:translateY(-105%);transition:transform .26s ease;
+  background:repeating-linear-gradient(90deg,rgba(112,94,67,.1) 0 2px,transparent 2px 18px),linear-gradient(180deg,#f8f4ec,#ddd3c4);
+  border-bottom:1px solid #b18d4d;box-shadow:0 5px 16px rgba(74,55,30,.18)}
+.curtain.closed .liner{opacity:1;transition:opacity 0s linear .32s}
+.curtain.closed .panel.left,.curtain.closed .panel.right{transform:translateX(0)}
+.curtain.closed .valance{transform:translateY(0)}
+.curtain-label{position:absolute;left:50%;top:50%;z-index:3;opacity:0;transform:translate(-50%,-50%);transition:opacity .2s;
+  color:#66502e;font-family:var(--serif);font-size:13px;letter-spacing:4px;white-space:nowrap;text-shadow:0 1px 0 #fff}
+.curtain-label::before{content:"";display:block;width:34px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,#a88649,transparent)}
+.curtain.closed .curtain-label{opacity:1;transition-delay:.2s}.curtain.closed{pointer-events:auto}
+
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.96);backdrop-filter:blur(12px);display:none;flex-direction:column;padding:22px 28px;overflow:hidden}
+.overlay.show{display:flex}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.gallery-title h2{font-family:var(--serif);font-size:23px;letter-spacing:4px;font-weight:600}
+.gallery-title p{font-size:9px;color:var(--faint);letter-spacing:2px;margin-top:6px}
+.close-btn{width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:20px}
+.filters{display:flex;gap:7px;flex:none;padding:15px 0;overflow-x:auto;scrollbar-width:none}
+.filter{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:10px;color:var(--muted);letter-spacing:1px}
+.filter.active{color:#21180d;background:var(--gold);border-color:var(--gold);font-weight:700}
+.gallery-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:24px}
+.card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#111216;text-align:left;aspect-ratio:9/14}
+.card img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transition:transform .45s}
+.card:hover img{transform:scale(1.035)}
+.card::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(4,5,7,.94));pointer-events:none}
+.card-meta{position:absolute;left:12px;right:12px;bottom:11px;z-index:2}
+.card-meta b{display:block;font-family:var(--serif);font-size:15px;letter-spacing:2px;font-weight:600}
+.card-meta span{display:block;font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:5px}
+.card-no{position:absolute;top:9px;left:10px;z-index:2;font-family:var(--num);font-size:9px;color:#fff;text-shadow:0 1px 6px #000}
+.live-tag{position:absolute;top:8px;right:9px;z-index:2;padding:3px 6px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(5,6,9,.48);color:#f1e5cd;font-size:7px;letter-spacing:1px;backdrop-filter:blur(5px)}
+.viewer{position:fixed;inset:0;z-index:65;background:rgba(4,5,7,.98);display:none;align-items:center;justify-content:center;padding:20px}
+.viewer.show{display:flex}
+.viewer img,.viewer video{max-width:min(92vw,720px);max-height:90vh;object-fit:contain;box-shadow:0 20px 80px #000}
+.viewer .close-btn{position:absolute;top:20px;right:22px;z-index:2}
+.viewer-info{position:absolute;left:24px;bottom:22px;z-index:2}
+.viewer-info h3{font-family:var(--serif);font-size:20px;letter-spacing:3px}
+.viewer-info p{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:1px}
+.download-btn{position:absolute;right:24px;bottom:24px;z-index:2;height:38px;padding:0 16px;border:1px solid var(--line2);border-radius:3px;color:var(--hi);font-size:11px;letter-spacing:2px;text-decoration:none;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:26px;z-index:80;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  background:rgba(20,20,24,.97);border:1px solid var(--line2);color:var(--hi);padding:10px 18px;border-radius:3px;font-size:11px;transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;z-index:55;pointer-events:none}
+
+@media (max-width:1180px){
+  .app{padding:13px 18px 12px}.shell{grid-template-columns:180px minmax(320px,1fr) 292px;gap:12px}
+  .muse .ph{width:62px}.muse .meta{padding:10px 8px}.muse .meta b{font-size:14px}
+  .control{padding:14px}.gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:900px),(max-aspect-ratio:5/6){
+  html,body{overflow:hidden}
+  .app{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:7px}
+  .topbar{padding-bottom:7px}.brand{gap:8px}.brand-mark{width:24px;height:24px}
+  .brand h1{font-size:17px;letter-spacing:3px}.brand p{display:none}
+  .open-pill{display:none}.top-actions{gap:7px}.gallery-btn{height:30px;padding:0 10px;font-size:10px;letter-spacing:1px}
+  .icon-btn{width:30px;height:30px}
+  .shell{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+  .roster{flex:none;display:block}.side-label{display:none}
+  .muse-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:59px;gap:5px;flex:none}
+  .muse{min-width:0;height:59px;border-radius:4px}
+  .muse .ph{width:39px}.muse .meta{padding:5px 5px;gap:3px;justify-content:center}
+  .muse .meta b{font-size:11px;letter-spacing:1px}.muse .meta span{display:none}.muse .meta small{font-size:8px}
+  .muse.active::before{top:8px;bottom:8px}
+  .roster-note{display:none}
+  .stage{flex:1;min-height:170px;border-radius:5px}
+  .stage-top{top:10px;left:12px;right:10px}.photo-index{font-size:8px}.photo-index b{font-size:15px}
+  .round-btn{width:28px;height:28px}.stage-caption{left:14px;right:14px;bottom:12px}
+  .stage-caption .eyebrow{font-size:7px;margin-bottom:4px}.stage-caption h2{font-size:18px;letter-spacing:3px}
+  .stage-caption p{font-size:8px;margin-top:4px}.look-no{font-size:31px}
+  .score-float{top:47px;right:11px;padding:6px 8px}.score-float b{font-size:20px}
+  .control{flex:none;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(118px,.85fr);gap:9px;align-items:stretch;padding:9px 10px;overflow:visible}
+  .who,.luck,.photo-picker,.control-foot{display:none}
+  .reels{grid-template-columns:.9fr 1.35fr 1fr;gap:5px}.reel.quality{display:none}.reel-label{font-size:7px;letter-spacing:1px;margin-bottom:4px}
+  .reel-window{height:43px}.reel-value{font-size:8px;letter-spacing:0;-webkit-line-clamp:2}
+  .pull{min-height:0;height:100%;padding:7px 4px;font-size:11px;letter-spacing:2px;line-height:1.35}
+  .pull small{font-size:6px;letter-spacing:1px;margin-top:4px}
+  .unlimited{display:none}
+  .overlay{padding:14px 12px}.gallery-title h2{font-size:19px}.gallery-title p{font-size:8px}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card-meta b{font-size:13px}.card-meta span{font-size:7px}
+  .viewer{padding:12px}.viewer img{max-width:96vw;max-height:82vh}
+  .viewer-info{left:16px;bottom:18px}.download-btn{right:16px;bottom:18px}
+}
+@media (max-width:900px) and (max-height:700px){
+  .muse-grid{grid-auto-rows:50px}.muse{height:50px}.muse .ph{width:33px}.control{padding:7px 9px;gap:7px}
+  .reel-window{height:37px}.reel-label{margin-bottom:3px}.stage-caption p{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 2 33 18 18 34 3 18Z" stroke="currentColor" stroke-width="1"/>
+        <path d="M18 8 27 18 18 28 9 18Z" stroke="currentColor" stroke-width=".7" opacity=".55"/>
+        <circle cx="18" cy="18" r="2" fill="currentColor"/>
+      </svg>
+      <div><h1>女神衣橱</h1><p>THE LUCKY ATELIER · PHOTO SLOT</p></div>
+    </div>
+    <div class="top-actions">
+      <span class="open-pill"><i></i>全部角色已开放</span>
+      <button class="gallery-btn" id="galleryBtn">写真图鉴 <b id="galleryCount">16 张</b></button>
+      <button class="icon-btn" id="muteBtn" aria-label="开关声音">
+        <svg id="soundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+        <svg id="soundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="roster" aria-label="角色阵容">
+      <div class="side-label"><span>本轮阵容</span><small>04 MUSES</small></div>
+      <div class="muse-grid" id="museGrid"></div>
+      <p class="roster-note">四位原创成年角色<br>十六张场景写真 · 全部开放</p>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="当前写真">
+      <div class="stage-bg" id="stageBg"></div>
+      <img class="hero" id="hero" alt="当前角色写真">
+      <video class="hero-video" id="heroVideo" muted loop playsinline webkit-playsinline preload="metadata" poster="" aria-label="当前角色动态写真"></video>
+      <div class="motion-badge" id="motionBadge">LIVE · 动态写真</div>
+      <div class="flash"></div>
+      <div class="curtain" id="curtain" aria-hidden="true">
+        <div class="liner"></div><div class="valance"></div><div class="panel left"></div><div class="panel right"></div>
+        <div class="curtain-label" id="curtainLabel">她正在换上新造型</div>
+      </div>
+      <div class="stage-top">
+        <div class="photo-index"><b id="photoNow">01</b> / <span id="photoTotal">03</span></div>
+        <div class="stage-tools">
+          <button class="round-btn" id="expandBtn" aria-label="查看大图">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg>
+          </button>
+          <a class="round-btn" id="downloadBtn" aria-label="保存写真" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="score-float" id="scoreFloat"><b id="floatScore">—</b><span id="floatGrade">—</span></div>
+      <div class="stage-caption">
+        <div><div class="eyebrow" id="lookEyebrow">LOOK 01 · PHOTO</div><h2 id="lookTitle">环形灯影</h2><p id="lookDesc">林夜 · 暗夜棚拍</p></div>
+        <div class="look-no" id="lookNo">01</div>
+      </div>
+    </section>
+
+    <aside class="control">
+      <div class="who">
+        <div><div class="kicker">CURRENT MUSE</div><h2 id="museName">林夜</h2><p id="museDesc">冷艳甜美 · 礼服写真</p></div>
+        <span class="en" id="museEn">LIN YE</span>
+      </div>
+      <div class="reels">
+        <div class="reel"><div class="reel-label">发型</div><div class="reel-window" id="reelHair"><span class="reel-value">黑长直</span></div></div>
+        <div class="reel"><div class="reel-label">穿搭</div><div class="reel-window" id="reelOutfit"><span class="reel-value">黑色蕾丝礼服</span></div></div>
+        <div class="reel"><div class="reel-label">场景</div><div class="reel-window" id="reelScene"><span class="reel-value">环形灯棚</span></div></div>
+        <div class="reel quality"><div class="reel-label">评级</div><div class="reel-window" id="reelGrade"><span class="reel-value">—</span></div></div>
+      </div>
+      <div class="luck">
+        <div class="lb">本片大片评分<small>每次拉杆独立随机 · 不消耗次数</small></div>
+        <div class="score"><b id="scoreVal">--</b><span id="gradeVal">待抽</span></div>
+      </div>
+      <button class="pull" id="pullBtn">PULL · 为她抽一套造型<small>OUTFIT SLOT · ALL LOOKS OPEN</small></button>
+      <div class="unlimited">结果对应完整成片 · 无限畅抽 · 无需广告</div>
+      <button class="scope-toggle" id="scopeToggle" aria-pressed="false">本次奖池：全部 16 套 · 点击改为只抽当前角色</button>
+      <div class="photo-picker">
+        <div class="picker-head"><span>本角色写真</span><small id="seenCount">0 / 4 已拍</small></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="control-foot">角色与照片均为 AI 生成的原创虚拟成年形象<br>点击缩略图可直接查看，无需抽取或解锁</div>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="galleryOverlay" aria-label="写真图鉴">
+  <div class="gallery-head">
+    <div class="gallery-title"><h2>写真图鉴</h2><p>ALL MUSES · ALL PHOTOS OPEN</p></div>
+    <button class="close-btn" id="closeGallery" aria-label="关闭图鉴">×</button>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</div>
+
+<div class="viewer" id="viewer">
+  <button class="close-btn" id="closeViewer" aria-label="关闭大图">×</button>
+  <img id="viewerImg" alt="写真大图">
+  <video id="viewerVideo" muted loop playsinline controls style="display:none"></video>
+  <div class="viewer-info"><h3 id="viewerTitle"></h3><p id="viewerDesc"></p></div>
+  <a class="download-btn" id="viewerDownload" download>保存这张写真</a>
+</div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PHOTO_ROOT='assets/';
+const MUSES=[
+ {id:'lin',name:'林夜',en:'LIN YE',desc:'冷艳甜美 · 礼服写真',short:'暗夜玫瑰',accent:'#d4a7b4',photos:[
+  {file:'black_lace',title:'环形灯影',theme:'暗夜棚拍',hair:'黑长直',outfit:'黑色蕾丝礼服',scene:'环形灯棚',video:'video/black_lace.mp4',desc:'蕾丝礼服与环形灯，冷调光影里的甜美凝视'},
+  {file:'black_gown',title:'鎏金晚宴',theme:'高定礼服',hair:'黑长直',outfit:'祖母绿缎面长裙',scene:'鎏金旋梯',desc:'祖母绿缎面长裙，水晶灯下的优雅回眸'},
+  {file:'black_burgundy',title:'夜色倾心',theme:'酒会大片',hair:'黑长直',outfit:'绯红亮片短裙',scene:'天际露台',desc:'绯红亮片与城市灯火，留住夜晚的高光'},
+  {file:'lin_ivory_suit',title:'白日画廊',theme:'白色西装',hair:'黑长直',outfit:'象牙白西装裤装',scene:'现代美术馆',desc:'利落白西装与丝绸内搭，在日光画廊里从容微笑'}
+ ]},
+ {id:'chi',name:'沈炽',en:'SHEN CHI',desc:'红唇机车 · 街头酷感',short:'机车玫瑰',accent:'#d36b64',photos:[
+  {file:'moto',title:'红白赛道',theme:'机车街头',hair:'黑长直',outfit:'红白赛车夹克',scene:'城市街道',video:'video/moto.mp4',desc:'红白赛车夹克与黑色机车，利落又醒目'},
+  {file:'moto_night',title:'霓虹疾驰',theme:'霓虹夜景',hair:'黑长直',outfit:'黑皮夹克牛仔裤',scene:'霓虹隧道',desc:'皮革夹克撞上蓝粉霓虹，酷感拉满'},
+  {file:'moto_academy',title:'学院午后',theme:'学院时装',hair:'黑长直',outfit:'西装格纹裙',scene:'午后阶梯',desc:'黑色西装与格纹半裙，阳光里的都市学院风'},
+  {file:'chi_trench',title:'雨夜魅影',theme:'黑色风衣',hair:'黑长直',outfit:'黑色长风衣牛仔裤',scene:'雨夜街头',video:'video/chi_trench.mp4',desc:'黑风衣与红唇，雨夜车灯下的复古电影感'}
+ ]},
+ {id:'su',name:'苏绾',en:'SU WAN',desc:'清丽温柔 · 古风写真',short:'古风清甜',accent:'#8fc6bd',photos:[
+  {file:'jade',title:'西湖莲影',theme:'青绿汉服',hair:'青韵半束发',outfit:'青碧汉服',scene:'湖畔远山',video:'video/jade.mp4',desc:'手持莲花，湖风与远山构成温柔画卷'},
+  {file:'jade_pink',title:'枫林月圆',theme:'粉白汉服',hair:'古典盘发',outfit:'粉白汉服',scene:'枫林月门',desc:'红枫与月洞门，团扇轻遮，笑意温婉'},
+  {file:'jade_lavender',title:'紫竹听雨',theme:'紫纱汉服',hair:'古典盘发',outfit:'紫纱汉服',scene:'竹溪雾林',video:'video/jade_lavender.mp4',desc:'纸伞与紫竹溪雾，清雅如诗'},
+  {file:'su_red_cloak',title:'宫墙雪落',theme:'红斗篷汉服',hair:'古典半束发',outfit:'红金刺绣斗篷',scene:'雪后宫墙',desc:'红墙白雪与灯笼，手捧暖炉的冬日古风写真'}
+ ]},
+ {id:'lan',name:'蓝汐',en:'LAN XI',desc:'蓝发灵动 · 多面时尚',short:'蓝发甜心',accent:'#83b9dc',photos:[
+  {file:'blue',title:'复古水手',theme:'水手时装',hair:'冰蓝长直发',outfit:'水手领百褶裙',scene:'复古老爷车',video:'video/blue.mp4',desc:'蓝色长发与海军风，复古街头的俏皮瞬间'},
+  {file:'blue_summer',title:'海边午后',theme:'白色软呢',hair:'冰蓝长直发',outfit:'白色软呢连衣裙',scene:'海景咖啡座',video:'video/blue_summer.mp4',desc:'白色连衣裙与海风，清亮温柔的假日'},
+  {file:'blue_qipao',title:'青瓷魅影',theme:'现代旗袍',hair:'冰蓝长直发',outfit:'浅蓝刺绣旗袍',scene:'艺术长廊',video:'video/blue_qipao.mp4',desc:'浅蓝刺绣与绸缎光泽，东方轮廓的现代演绎'},
+  {file:'lan_lavender_knit',title:'花房来信',theme:'薰衣草针织',hair:'冰蓝长直发',outfit:'淡紫毛衣百褶裙',scene:'街角花店',video:'video/lan_lavender_knit.mp4',desc:'绣球花与淡紫毛衣，被午后阳光照亮的温柔花店'}
+ ]}
+];
+const ALL=MUSES.flatMap(m=>m.photos.map((p,i)=>({...p,muse:m,index:i})));
+const GRADES=[
+ {id:'N',label:'普通',color:'#a7a29a',w:42,min:62,max:74},
+ {id:'R',label:'精致',color:'#9db8c9',w:30,min:75,max:84},
+ {id:'SR',label:'闪耀',color:'#8fc8b4',w:20,min:85,max:93},
+ {id:'SSR',label:'典藏',color:'#eed28e',w:8,min:94,max:99}
+];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let seen=new Set((store.get('atelier_v2_seen')||'').split(',').filter(Boolean));
+let currentMuse=MUSES[0],currentPhoto=currentMuse.photos[0],currentIndex=0;
+let spinning=false,muted=false,toastTimer;
+let grade=null,score=null,galleryFilter='all';
+
+function file(p){return PHOTO_ROOT+p.file+'.jpg';}
+function thumb(p){return PHOTO_ROOT+'thumbs/'+p.file+'.jpg';}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+function markSeen(p){const museId=p.muse?p.muse.id:currentMuse.id;seen.add(museId+':'+p.file);store.set('atelier_v2_seen',[...seen].join(','));updateSeen();}
+function updateSeen(){
+ const n=currentMuse.photos.filter(p=>seen.has(currentMuse.id+':'+p.file)).length;
+ $('seenCount').textContent=n+' / '+currentMuse.photos.length+' 已拍';
+ $('galleryCount').textContent=ALL.length+' 张';
+ document.querySelectorAll('.thumb').forEach((el,i)=>el.classList.toggle('is-seen',seen.has(currentMuse.id+':'+currentMuse.photos[i].file)));
+}
+const posterCache=new Map(),videoWarmers=new Map();
+function preload(p){
+ if(posterCache.has(p.file))return posterCache.get(p.file);
+ const im=new Image();im.src=file(p);
+ const ready=new Promise(resolve=>{im.onload=()=>resolve(true);im.onerror=()=>resolve(false);});
+ posterCache.set(p.file,ready);return ready;
+}
+function primeVideo(p){
+ if(!p.video||videoWarmers.has(p.file))return;
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=p.video;v.load();
+ videoWarmers.set(p.file,v);
+}
+function renderMuses(){
+ $('museGrid').innerHTML=MUSES.map(m=>{
+  const cover=m.photos[0];
+  return `<button class="muse ${m.id===currentMuse.id?'active':''}" data-muse="${m.id}" aria-label="选择${m.name}">
+    <span class="ph"><img src="${thumb(cover)}" alt=""></span>
+    <span class="meta"><b>${m.name}</b><span>${m.short}</span><small>${m.photos.length} PHOTOS</small></span>
+  </button>`;
+ }).join('');
+ document.querySelectorAll('[data-muse]').forEach(b=>b.onclick=()=>selectMuse(b.dataset.muse));
+}
+function renderThumbs(){
+ $('thumbs').innerHTML=currentMuse.photos.map((p,i)=>`
+  <button class="thumb ${i===currentIndex?'active':''}" data-photo="${i}" aria-label="查看${p.title}">
+   <img src="${thumb(p)}" alt="${p.title}"><span>${p.title}</span>
+   <i class="seen ${seen.has(currentMuse.id+':'+p.file)?'on':''}"></i>
+  </button>`).join('');
+ document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>showPhoto(+b.dataset.photo,{manual:true}));
+ updateSeen();
+}
+function setReel(id,text){$(id).querySelector('.reel-value').textContent=text;}
+function syncPhoto(p){
+ if(p.muse){
+  currentMuse=p.muse;currentPhoto=p;currentIndex=p.index;
+ }else{
+  currentPhoto=p;currentIndex=Math.max(0,currentMuse.photos.indexOf(p));
+ }
+}
+function renderInfo(){
+ $('museName').textContent=currentMuse.name;$('museDesc').textContent=currentMuse.desc;$('museEn').textContent=currentMuse.en;
+ $('lookTitle').textContent=currentPhoto.title;
+ $('lookDesc').textContent=currentMuse.name+' · '+currentPhoto.theme;
+ $('lookEyebrow').textContent='LOOK 0'+(currentIndex+1)+' · '+currentPhoto.theme.toUpperCase();
+ $('photoNow').textContent=String(currentIndex+1).padStart(2,'0');
+ $('photoTotal').textContent=String(currentMuse.photos.length).padStart(2,'0');$('lookNo').textContent=String(currentIndex+1).padStart(2,'0');
+ setReel('reelHair',currentPhoto.hair);setReel('reelOutfit',currentPhoto.outfit);setReel('reelScene',currentPhoto.scene);
+ $('downloadBtn').href=file(currentPhoto);$('downloadBtn').download=currentMuse.name+'-'+currentPhoto.title+'.jpg';
+ $('viewerDownload').href=file(currentPhoto);$('viewerDownload').download=currentMuse.name+'-'+currentPhoto.title+'.jpg';
+ document.documentElement.style.setProperty('--accent',currentMuse.accent);
+}
+let presentationToken=0;
+function stopMotion(){
+ const v=$('heroVideo');v.pause();v.classList.remove('playing');v.removeAttribute('src');v.load();
+ $('motionBadge').classList.remove('show');
+}
+function prepareMotion(p,token){
+ const v=$('heroVideo');
+ if(!p.video){stopMotion();return;}
+ v.poster=file(p);v.src=p.video;v.load();
+ const reveal=()=>{
+  if(token!==presentationToken||v.paused)return;
+  v.classList.add('playing');$('motionBadge').classList.add('show');
+ };
+ v.addEventListener('playing',reveal,{once:true});
+ v.play().then(reveal).catch(()=>{
+  // 自动播放暂时失败时保留高清海报；数据就绪后再尝试一次。
+  const retry=()=>{if(token===presentationToken)v.play().then(reveal).catch(()=>{});};
+  v.addEventListener('canplay',retry,{once:true});
+ });
+}
+function loadPosterImage(p){
+ return new Promise(resolve=>{
+  const img=$('hero');let done=false;
+  const finish=ok=>{if(done)return;done=true;img.onload=null;img.onerror=null;resolve(ok);};
+  img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=file(p);
+  if(img.complete)finish(!!img.naturalWidth);setTimeout(()=>finish(!!img.naturalWidth),1200);
+ });
+}
+async function presentPhoto(p,opts={}){
+ if(spinning&&!opts.force)return;
+ const token=++presentationToken;
+ syncPhoto(p);renderMuses();renderInfo();renderThumbs();markSeen(p);
+ stopMotion();
+ const img=$('hero');img.classList.add('switching');
+ const ok=await loadPosterImage(p);
+ if(token!==presentationToken)return;
+ if(ok)$('stageBg').style.backgroundImage=`url("${file(p)}")`;
+ else toast('图片加载失败，请检查网络后重试');
+ requestAnimationFrame(()=>img.classList.remove('switching'));
+ await prepareMotion(p,token);
+ if(opts.manual){resetGrade();sfx('pop');}
+ currentMuse.photos.forEach(preload);
+}
+function showPhoto(index,opts={}){
+ return presentPhoto(currentMuse.photos[index],opts);
+}
+function selectMuse(id){
+ if(spinning||id===currentMuse.id)return;
+ const m=MUSES.find(x=>x.id===id);m.photos.forEach(preload);
+ grade=null;score=null;resetGrade();updateScopeLabel();presentPhoto(m.photos[0],{force:true,manual:true});
+}
+function resetGrade(){
+ grade=null;score=null;setReel('reelGrade','—');$('reelGrade').style.setProperty('--qc','var(--gold)');
+ $('scoreVal').textContent='--';$('gradeVal').textContent='待抽';
+ $('scoreFloat').classList.remove('show');
+}
+function rollGrade(){const total=GRADES.reduce((a,g)=>a+g.w,0);let r=Math.random()*total;for(const g of GRADES){r-=g.w;if(r<=0)return g;}return GRADES[0];}
+const curtain=$('curtain');
+const curtainWait=()=>sleep(matchMedia('(prefers-reduced-motion: reduce)').matches?30:350);
+async function closeCurtain(label){
+ $('curtainLabel').textContent=label;
+ if(curtain.classList.contains('closed'))return;
+ curtain.classList.add('closed');await curtainWait();
+}
+async function openCurtain(){
+ if(!curtain.classList.contains('closed'))return;
+ curtain.classList.remove('closed');await curtainWait();
+}
+let poolScope='all';
+function resultPool(){return poolScope==='muse'?ALL.filter(p=>p.muse.id===currentMuse.id):ALL;}
+function updateScopeLabel(){
+ $('scopeToggle').setAttribute('aria-pressed',poolScope==='muse'?'true':'false');
+ $('scopeToggle').textContent=poolScope==='all'?'本次奖池：全部 '+ALL.length+' 套 · 点击改为只抽当前角色':'本次奖池：只抽 '+currentMuse.name+' · 点击改为全部角色';
+}
+async function pull(){
+ if(spinning)return;
+ spinning=true;$('pullBtn').disabled=true;$('scoreFloat').classList.remove('show');
+ // 先抽完整成片，再让三列最终停在该成片真实拥有的发型/穿搭/场景上。
+ const candidates=resultPool().filter(p=>p.file!==currentPhoto.file);
+ const nextPhoto=pick(candidates.length?candidates:resultPool()),nextGrade=rollGrade();
+ preload(nextPhoto);primeVideo(nextPhoto);
+ const pools=[ALL.map(p=>p.hair),ALL.map(p=>p.outfit),ALL.map(p=>p.scene),GRADES.map(g=>g.id)];
+ const windows=['reelHair','reelOutfit','reelScene','reelGrade'];
+ windows.forEach(id=>$(id).classList.add('spinning'));
+ const timer=setInterval(()=>{
+  setReel('reelHair',pick(pools[0]));setReel('reelOutfit',pick(pools[1]));setReel('reelScene',pick(pools[2]));setReel('reelGrade',pick(pools[3]));
+ },85);
+ sfx('spin');
+ await sleep(480);
+ // 舞台完全遮住后再停轮和换图，旧照片不会与新标签同时出现。
+ await closeCurtain('她正在换上 · '+nextPhoto.outfit);
+ clearInterval(timer);
+ const finals=[nextPhoto.hair,nextPhoto.outfit,nextPhoto.scene,nextGrade.id];
+ for(let i=0;i<windows.length;i++){
+  setReel(windows[i],finals[i]);$(windows[i]).classList.remove('spinning');sfx('stop');await sleep(i===3?45:70);
+ }
+ grade=nextGrade;score=Math.floor(nextGrade.min+Math.random()*(nextGrade.max-nextGrade.min+1));
+ await presentPhoto(nextPhoto,{force:true});
+ await sleep(90);
+ await openCurtain();
+ setReel('reelGrade',grade.id);$('reelGrade').style.setProperty('--qc',grade.color);
+ $('scoreVal').textContent=score;$('scoreVal').style.color=grade.color;$('gradeVal').textContent=grade.label;
+ $('floatScore').textContent=score;$('floatGrade').textContent=grade.id+' · '+grade.label;
+ $('scoreFloat').classList.add('show');
+ $('stage').classList.remove('shoot');void $('stage').offsetWidth;$('stage').classList.add('shoot');
+ sfx(grade.id==='SSR'?'epic':score>=85?'good':'pop');
+ if(score>=94)confettiBurst(110);else if(score>=85)confettiBurst(45);
+ spinning=false;$('pullBtn').disabled=false;
+}
+$('scopeToggle').onclick=()=>{poolScope=poolScope==='all'?'muse':'all';updateScopeLabel();};
+
+/* 图鉴 */
+function renderFilters(){
+ $('filters').innerHTML=[{id:'all',name:'全部 '+ALL.length},...MUSES.map(m=>({id:m.id,name:m.name}))].map(f=>
+  `<button class="filter ${galleryFilter===f.id?'active':''}" data-filter="${f.id}">${f.name}</button>`).join('');
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{galleryFilter=b.dataset.filter;renderFilters();renderGallery();});
+}
+function renderGallery(){
+ const list=galleryFilter==='all'?ALL:ALL.filter(p=>p.muse.id===galleryFilter);
+ $('galleryGrid').innerHTML=list.map(p=>`
+  <button class="card" data-card="${p.muse.id}:${p.file}">
+   <img loading="lazy" src="${thumb(p)}" alt="${p.title}">
+   <span class="card-no">N°${String(p.index+1).padStart(2,'0')}</span>
+   ${p.video?'<span class="live-tag">LIVE</span>':''}
+   <span class="card-meta"><b>${p.title}</b><span>${p.muse.name} · ${p.theme}</span></span>
+  </button>`).join('');
+ document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{
+  const [id,file]=b.dataset.card.split(':');
+  closeGallery();if(currentMuse.id!==id){currentMuse=MUSES.find(m=>m.id===id);renderMuses();}
+  const idx=currentMuse.photos.findIndex(p=>p.file===file);currentIndex=idx;currentPhoto=currentMuse.photos[idx];
+  resetGrade();renderInfo();renderThumbs();showPhoto(idx,{force:true,manual:true});
+ });
+}
+function openGallery(){galleryFilter='all';renderFilters();renderGallery();$('galleryOverlay').classList.add('show');sfx('pop');}
+function closeGallery(){$('galleryOverlay').classList.remove('show');}
+function openViewer(){
+ const img=$('viewerImg'),vid=$('viewerVideo');
+ vid.pause();vid.removeAttribute('src');vid.load();
+ if(currentPhoto.video){
+  img.style.display='none';vid.style.display='block';vid.poster=file(currentPhoto);vid.src=currentPhoto.video;vid.load();vid.play().catch(()=>{});
+ }else{
+  vid.style.display='none';img.style.display='block';img.src=file(currentPhoto);
+ }
+ $('viewerTitle').textContent=currentPhoto.title;
+ $('viewerDesc').textContent=currentMuse.name+' · '+currentPhoto.desc;
+ $('viewerDownload').href=file(currentPhoto);$('viewer').classList.add('show');
+}
+function closeViewer(){
+ $('viewer').classList.remove('show');$('viewerImg').src='';
+ const vid=$('viewerVideo');vid.pause();vid.removeAttribute('src');vid.load();vid.style.display='none';
+}
+$('galleryBtn').onclick=openGallery;$('closeGallery').onclick=closeGallery;
+$('galleryOverlay').onclick=e=>{if(e.target===$('galleryOverlay'))closeGallery();};
+$('expandBtn').onclick=openViewer;$('closeViewer').onclick=closeViewer;
+$('viewer').onclick=e=>{if(e.target===$('viewer'))closeViewer();};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeViewer();closeGallery();}
+ if(e.code==='Space'&&!e.repeat&&!$('galleryOverlay').classList.contains('show')&&!$('viewer').classList.contains('show')){e.preventDefault();pull();}
+});
+
+/* 轻量音效与彩带 */
+let actx=null;
+function sfx(type){
+ if(muted)return;
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();const now=actx.currentTime;
+  const beep=(f,t0,d,v=.08)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(v,now+t0);g.gain.exponentialRampToValueAtTime(.001,now+t0+d);o.connect(g).connect(actx.destination);o.start(now+t0);o.stop(now+t0+d+.02);};
+  if(type==='spin')beep(240,0,.08,.04);
+  if(type==='pop')beep(620,0,.09,.08);
+  if(type==='good')[523,659,784].forEach((f,i)=>beep(f,i*.08,.2,.1));
+  if(type==='epic')[523,659,784,1047,1319].forEach((f,i)=>beep(f,i*.1,.3,.12));
+ }catch(e){}
+}
+$('muteBtn').onclick=()=>{muted=!muted;$('soundOn').style.display=muted?'none':'block';$('soundOff').style.display=muted?'block':'none';};
+const cvs=$('confetti'),ctx=cvs.getContext('2d');let particles=[],raf=0;
+function confettiBurst(n){
+ cvs.width=innerWidth;cvs.height=innerHeight;
+ const colors=['#d8bd86','#f3e5c6','#9fc5ae','#83b9dc'];
+ for(let i=0;i<n;i++)particles.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.32,vx:(Math.random()-.5)*9,vy:-Math.random()*10-3,g:.25,
+  s:3+Math.random()*5,life:90+Math.random()*40,rot:Math.random()*3,vr:(Math.random()-.5)*.2});
+ if(!raf)loop();
+}
+function loop(){
+ raf=requestAnimationFrame(loop);ctx.clearRect(0,0,cvs.width,cvs.height);
+ particles=particles.filter(p=>p.life-->0&&p.y<cvs.height+30);
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+  ctx.globalAlpha=Math.min(1,p.life/35);ctx.fillStyle='#d8bd86';ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.55);ctx.restore();});
+ if(!particles.length){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,cvs.width,cvs.height);}
+}
+
+/* 启动：所有角色与照片直接开放，无次数、广告或解锁逻辑 */
+$('pullBtn').onclick=pull;
+renderMuses();renderInfo();renderThumbs();updateSeen();updateScopeLabel();
+presentPhoto(currentPhoto,{force:true});
+ALL.forEach(p=>{const im=new Image();im.src=thumb(p);});
+// 封面只有约 200KB，后台全部缓存，避免抽到新角色时等待下载。
+setTimeout(()=>ALL.forEach((p,i)=>setTimeout(()=>preload(p),i*90)),300);
+</script>
+</body>
+</html>
