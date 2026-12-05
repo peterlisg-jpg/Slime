@@ -184,7 +184,8 @@ img{display:block;max-width:100%}
 .picker-head small{font-family:var(--num);font-size:9px;color:var(--faint)}
 .thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:repeat(6,minmax(74px,1fr));gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
 .thumb{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#0b0c0f;text-align:left}
-.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:.25s;background:#0b0c0f}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:transform .25s,opacity .2s;background:#0b0c0f}
+.thumb video{position:absolute;inset:0;opacity:0}.thumb video.playing{opacity:1}
 .thumb:hover img,.thumb:hover video{transform:scale(1.06)}
 .thumb.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,189,134,.25) inset}
 .thumb span{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 4px;font-size:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -228,6 +229,8 @@ img{display:block;max-width:100%}
 .filter{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:10px;color:var(--muted);letter-spacing:1px}
 .filter.active{color:#21180d;background:var(--gold);border-color:var(--gold);font-weight:700}
 .gallery-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:24px}
+.load-more{grid-column:1/-1;justify-self:center;min-width:220px;margin:10px 0 4px;padding:11px 22px;border:1px solid rgba(216,189,134,.35);border-radius:4px;background:rgba(216,189,134,.07);color:var(--gold);font-size:11px;letter-spacing:1px}
+.load-more:hover{background:rgba(216,189,134,.13)}
 .card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#111216;text-align:left;aspect-ratio:9/14}
 .card img,.card video{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transition:transform .45s;background:#0b0c0f}
 .card:hover img,.card:hover video{transform:scale(1.035)}
@@ -418,6 +421,27 @@ const MUSES=[
   {file:'lin_ivory_suit',title:'白日画廊',theme:'白色西装',hair:'黑长直',outfit:'象牙白西装裤装',scene:'现代美术馆',desc:'利落白西装与丝绸内搭，在日光画廊里从容微笑'},
   {file:'lin_camel_coat',title:'秋日来信',theme:'驼色大衣',hair:'黑长直',outfit:'驼色羊毛大衣',scene:'金秋林荫道',desc:'驼色大衣与落叶，秋日午后的温柔漫步'},
   {file:'lin_cafe_knit',title:'雨天茶叙',theme:'奶油针织',hair:'黑长直',outfit:'奶油白毛衣',scene:'雨窗咖啡馆',desc:'手捧热茶，在雨窗与书架之间留出一刻安静'}
+,
+  {"file":"lin_n01","title":"秋街驼影","theme":"驼色大衣","hair":"黑长直齐刘海","outfit":"驼色羊毛长大衣、奶油针织衫与米白长裤","scene":"落叶点缀的城市林荫道","video":"video/lin_n01.mp4","desc":"驼色大衣衬着温柔笑容，她轻轻撩起耳边发丝，在秋日街头从容伫立。"},
+  {"file":"lin_n02","title":"窗边奶白","theme":"奶油针织","hair":"黑长直齐刘海","outfit":"奶油白高领羊绒衫与象牙白半裙","scene":"晨光洒落的极简公寓窗边","video":"video/lin_n02.mp4","desc":"晨光落在奶油色针织上，她在窗边甜美微笑，轻轻拢起一缕黑发。"},
+  {"file":"lin_n03","title":"白西装序","theme":"白色西装","hair":"黑长直齐刘海","outfit":"象牙白西装、米白高领内搭与同色长裤","scene":"自然光洒落的现代酒店大堂","video":"video/lin_n03.mp4","desc":"利落白西装衬出从容气质，她轻整理发梢，在明亮大堂里展露自信微笑。"},
+  {"file":"lin_n04","title":"夜色线条","theme":"黑色连体裤","hair":"黑长直齐刘海","outfit":"黑色高领长袖阔腿连体裤","scene":"暖灯与深色石材构成的现代展馆","video":"video/lin_n04.mp4","desc":"黑色连体裤勾勒利落线条，她在沉稳灯影里浅笑，指尖轻掠过耳边长发。"},
+  {"file":"lin_n05","title":"酒红暮灯","theme":"酒红针织裙","hair":"黑长直齐刘海","outfit":"酒红色高领针织中长裙、黑色裤袜与短靴","scene":"暮色里挂着暖灯的石板老街","video":"video/lin_n05.mp4","desc":"酒红针织裙融入老街暮色，她提着手袋浅笑，晚风轻拂耳边碎发。"},
+  {"file":"lin_n06","title":"雨夜归人","theme":"雨夜风衣","hair":"黑长直齐刘海","outfit":"藏青风衣、深灰围巾与黑色长靴","scene":"雨窗旁的城市夜街","video":"video/lin_n06.mp4","desc":"藏青风衣与灰围巾裹住暖意，她撑着收拢的伞，在雨声与暖灯下温柔微笑。"},
+  {"file":"lin_n07","title":"画间轻笑","theme":"美术馆","hair":"黑长直齐刘海","outfit":"深灰西装外套与米色高领针织长裙","scene":"天窗洒光的极简美术馆展厅","video":"video/lin_n07.mp4","desc":"她在抽象画作之间安静伫立，双手轻交叠，露出知性甜美的笑容。"},
+  {"file":"lin_n08","title":"雨窗暖茶","theme":"咖啡馆","hair":"黑长直齐刘海","outfit":"浅蓝针织开衫、白色高领上衣与米色半裙","scene":"雨窗与暖灯环绕的咖啡馆","video":"video/lin_n08.mp4","desc":"她双手捧着热茶，在雨窗与暖灯之间甜笑，时光仿佛慢了下来。"},
+  {"file":"lin_n09","title":"书斋听雨","theme":"书房","hair":"黑长直齐刘海","outfit":"驼色针织开衫、象牙白高领衬衫与深色长裙","scene":"黄铜台灯和书架环绕的雨窗书房","video":"video/lin_n09.mp4","desc":"她一手轻放在书页上，在暖灯与雨声里抬眼微笑，安静又知性。"},
+  {"file":"lin_n10","title":"花房甜笑","theme":"花店","hair":"黑长直齐刘海","outfit":"鼠尾草绿高领衬衫与米色背心长裙","scene":"白玫瑰、洋甘菊与尤加利环绕的花店","video":"video/lin_n10.mp4","desc":"她抱着亲手整理的小花束，在满屋花香与柔光里露出明媚笑容。"},
+  {"file":"lin_n11","title":"露台烛光","theme":"露台晚宴","hair":"黑长直齐刘海","outfit":"祖母绿高领长袖缎面中长裙与黑色高跟鞋","scene":"蓝调时刻的城市天际线露台晚宴","video":"video/lin_n11.mp4","desc":"烛光与城市灯火相映，她身着祖母绿缎裙，在晚风里撩发微笑。"},
+  {"file":"lin_n12","title":"长廊暖光","theme":"酒店长廊","hair":"黑长直齐刘海","outfit":"米白粗花呢短外套与及膝半裙、浅色高跟鞋","scene":"壁灯与大理石地面的典雅酒店长廊","video":"video/lin_n12.mp4","desc":"她拎着小巧手袋站在暖光长廊，轻拢长发，甜美中透着从容。"},
+  {"file":"lin_n13","title":"金秋漫步","theme":"秋日公园","hair":"黑长直齐刘海","outfit":"驼色羊毛大衣、酒红围巾与深棕半裙","scene":"银杏与枫叶染金的公园小径","video":"video/lin_n13.mp4","desc":"金叶落在肩头与发梢，她拿着皮手套，在秋日暖阳里温柔微笑。"},
+  {"file":"lin_n14","title":"雪庭静立","theme":"雪景","hair":"黑长直齐刘海","outfit":"象牙白长大衣、浅蓝围巾与深色长裤","scene":"细雪纷飞的松林与中式亭园","video":"video/lin_n14.mp4","desc":"白雪映着她的温柔笑容，浅蓝围巾与象牙白大衣融入静谧冬景。"},
+  {"file":"lin_n15","title":"琴廊夜曲","theme":"钢琴酒廊","hair":"黑长直齐刘海","outfit":"藏青色长袖一字领中长连衣裙","scene":"三角钢琴与黄铜台灯相伴的木质酒廊","video":"video/lin_n15.mp4","desc":"她安静坐在钢琴旁，藏青裙摆在暖灯下铺开，微笑间尽是柔美气质。"},
+  {"file":"lin_n16","title":"海风假日","theme":"游艇","hair":"黑长直齐刘海","outfit":"白色亚麻衬衫、藏青高领内搭与阔腿长裤","scene":"蔚蓝海面旁的游艇木质甲板","video":"video/lin_n16.mp4","desc":"她手持草帽站在游艇栏杆旁，海风拂起长发，笑容清亮而温柔。"},
+  {"file":"lin_n17","title":"典藏书香","theme":"图书馆","hair":"黑长直齐刘海","outfit":"墨绿高领针织长裙与灰色羊毛西装","scene":"高耸实木书架和拱窗下的古典图书馆","video":"video/lin_n17.mp4","desc":"她抱着一本素色书本站在书架旁，在暖灯与书香里轻轻微笑。"},
+  {"file":"lin_n18","title":"樱语春风","theme":"樱花","hair":"黑长直齐刘海","outfit":"浅粉风衣与象牙白高领针织短裙","scene":"樱花盛放、花瓣飘落的公园小径","video":"video/lin_n18.mp4","desc":"她掌心托着一朵樱花，在纷飞花瓣与柔和春光里甜美微笑。"},
+  {"file":"lin_n19","title":"午后公寓","theme":"现代公寓","hair":"黑长直齐刘海","outfit":"浅灰高领羊绒衫、象牙白长裤与浅色平底鞋","scene":"橡木地板、米色沙发与落地窗环绕的现代公寓","video":"video/lin_n19.mp4","desc":"她端着白瓷茶杯站在日光里，轻捻发梢，享受安静的午后时光。"},
+  {"file":"lin_n20","title":"黑金晚宴","theme":"黑色礼服","hair":"黑长直齐刘海","outfit":"黑色长袖丝绒落地礼服、珍珠耳钉与黑色高跟鞋","scene":"水晶吊灯与石材旋梯环绕的古典大厅","video":"video/lin_n20.mp4","desc":"她立于金色旋梯之上，黑色丝绒长裙沉静典雅，回眸浅笑宛如夜色星光。"}
  ]},
  {id:'chi',name:'沈炽',en:'SHEN CHI',desc:'红唇机车 · 街头酷感',short:'机车玫瑰',accent:'#d36b64',photos:[
   {file:'moto',title:'红白赛道',theme:'机车街头',hair:'黑长直',outfit:'红白赛车夹克',scene:'城市街道',video:'video/moto.mp4',desc:'红白赛车夹克与黑色机车，利落又醒目'},
@@ -426,6 +450,27 @@ const MUSES=[
   {file:'chi_trench',title:'雨夜魅影',theme:'黑色风衣',hair:'黑长直',outfit:'黑色长风衣牛仔裤',scene:'雨夜街头',video:'video/chi_trench.mp4',desc:'黑风衣与红唇，雨夜车灯下的复古电影感'},
   {file:'chi_ivory_blazer',title:'都市白皮书',theme:'白色西装',hair:'黑长直',outfit:'象牙白西装裙',scene:'城市广场',desc:'白西装与黑色手袋，利落的都市大女主气场'},
   {file:'chi_jazz',title:'爵士夜谈',theme:'墨绿高领',hair:'黑长直',outfit:'墨绿高领灰西裤',scene:'爵士酒廊',desc:'一杯咖啡与暖色灯光，红唇下的沉静故事感'}
+,
+  {"file":"chi_n01","title":"雨夜风衣","theme":"黑色风衣","hair":"黑长直齐刘海","outfit":"黑色长风衣、白色高领与深色牛仔裤","scene":"雨夜都市街头","video":"video/chi_n01.mp4","desc":"黑色风衣衬着红唇，她在雨夜车灯间轻撩长发，眼神冷艳而笃定。"},
+  {"file":"chi_n02","title":"灰调长冬","theme":"炭灰大衣","hair":"黑长直齐刘海","outfit":"炭灰长款羊毛大衣、黑色针织衫与西裤","scene":"阴天的中央商务区","video":"video/chi_n02.mp4","desc":"炭灰大衣垂落利落线条，她一手插袋、轻拂长发，在摩天楼前含蓄浅笑。"},
+  {"file":"chi_n03","title":"白昼西装","theme":"象牙白西装","hair":"黑长直齐刘海","outfit":"象牙白西装、阔腿裤与白丝衬衫","scene":"日光下的大理石广场","video":"video/chi_n03.mp4","desc":"象牙白西装勾勒利落轮廓，她手提黑色手袋，在明媚日光中从容浅笑。"},
+  {"file":"chi_n04","title":"墨绿时光","theme":"墨绿高领","hair":"黑长直齐刘海","outfit":"墨绿高领毛衣、深灰阔腿西裤与短靴","scene":"蓝调时分的高层酒廊窗边","video":"video/chi_n04.mp4","desc":"墨绿针织与红唇相映，她捧着热咖啡轻理发丝，窗外夜色更显沉静。"},
+  {"file":"chi_n05","title":"霓虹机车","theme":"机车皮衣","hair":"黑长直齐刘海","outfit":"黑色皮衣、黑高领、修身牛仔裤与皮靴","scene":"霓虹初上的雨后街头","video":"video/chi_n05.mp4","desc":"皮衣与机车映着冷蓝霓虹，她戴着手套轻撩长发，红唇间浮起自信浅笑。"},
+  {"file":"chi_n06","title":"伞下蓝调","theme":"雨夜街头","hair":"黑长直齐刘海","outfit":"深蓝收腰雨衣、黑色紧身裤与雨靴","scene":"雨夜城市十字路口","video":"video/chi_n06.mp4","desc":"透明雨伞缀满雨珠，她在霓虹倒影间轻理发丝，冷艳里多了一丝温柔。"},
+  {"file":"chi_n07","title":"琴畔爵士","theme":"爵士酒廊","hair":"黑长直齐刘海","outfit":"黑色礼服西装、酒红丝质衬衫与阔腿裤","scene":"暖光爵士酒廊与钢琴旁","video":"video/chi_n07.mp4","desc":"酒红丝缎映着暖灯，她倚住钢琴轻拂长发，在低音提琴背景里浅笑。"},
+  {"file":"chi_n08","title":"蓝红之间","theme":"现代美术馆","hair":"黑长直齐刘海","outfit":"黑色高领中长连衣裙、象牙白短外套与皮靴","scene":"日光充足的现代美术馆展厅","video":"video/chi_n08.mp4","desc":"蓝红抽象画前，她以黑白极简穿搭出镜，指尖掠过发梢，冷静又从容。"},
+  {"file":"chi_n09","title":"蓝调座驾","theme":"豪车旁","hair":"黑长直齐刘海","outfit":"棕色长款皮衣、黑色高领与直筒裤","scene":"酒店车道与深蓝轿车旁","video":"video/chi_n09.mp4","desc":"棕色皮衣与深蓝车身相映，她一手轻扶车身、一手撩发，宛如夜色中的电影主角。"},
+  {"file":"chi_n10","title":"门廊暖灯","theme":"酒店门廊","hair":"黑长直齐刘海","outfit":"驼色系带大衣、黑高领、黑手套与短靴","scene":"雨夜酒店门廊与行李箱旁","video":"video/chi_n10.mp4","desc":"驼色大衣在暖灯下格外柔和，她站在行李箱旁轻捻发丝，红唇含笑，从容启程。"},
+  {"file":"chi_n11","title":"天台夜色","theme":"都市天台","hair":"黑长直齐刘海","outfit":"黑高领、灰阔腿裤与披肩黑西装","scene":"夜色中的都市天台","video":"video/chi_n11.mp4","desc":"城市灯火在身后铺开，她一手插袋、一手整理被风拂动的长发，冷艳而松弛。"},
+  {"file":"chi_n12","title":"黑色权力套装","theme":"黑西装裤装","hair":"黑长直齐刘海","outfit":"黑色修身西装、直筒裤与黑色高跟鞋","scene":"现代写字楼外的混凝土柱旁","video":"video/chi_n12.mp4","desc":"全黑裤装与红唇形成鲜明对比，她整理衣襟、轻触耳发，尽显冷艳干练。"},
+  {"file":"chi_n13","title":"咖啡午后","theme":"咖啡吧","hair":"黑长直齐刘海","outfit":"灰蓝高领针织、象牙白西裤与棕色乐福鞋","scene":"阳光洒落的精品咖啡吧","video":"video/chi_n13.mp4","desc":"她手捧咖啡杯，在大理石吧台前轻别发丝，红唇与浅笑让午后多了一分温柔。"},
+  {"file":"chi_n14","title":"书页之间","theme":"书店","hair":"黑长直齐刘海","outfit":"棕色格纹西装、黑高领与象牙白阔腿裤","scene":"暖光木质书店","video":"video/chi_n14.mp4","desc":"她怀抱一本素面书，倚着书架轻理刘海，暖光映出红唇与知性气质。"},
+  {"file":"chi_n15","title":"秋日赛马场","theme":"赛马场","hair":"黑长直齐刘海","outfit":"藏青双排扣呢外套、米白高领与棕色长靴","scene":"秋日赛马场白色围栏旁","video":"video/chi_n15.mp4","desc":"藏青外套与棕色长靴映衬草地，她手持手套轻理长发，远处骏马掠过秋日暖阳。"},
+  {"file":"chi_n16","title":"候机蓝调","theme":"机场商务舱休息区外","hair":"黑长直齐刘海","outfit":"黑色束腰风衣、灰色高领与黑色短靴","scene":"蓝调时分的机场航站楼落地窗前","video":"video/chi_n16.mp4","desc":"窗外停机坪亮起灯火，她手提黑色托特包轻撩长发，将旅途走成一场都市大片。"},
+  {"file":"chi_n17","title":"天桥流光","theme":"夜景天桥","hair":"黑长直齐刘海","outfit":"黑色短外套、深灰高领与阔腿裤","scene":"车流之上的夜景人行天桥","video":"video/chi_n17.mp4","desc":"桥下流光汇成暖色光河，她凭栏轻撩长发，红唇与深蓝夜空映衬冷艳轮廓。"},
+  {"file":"chi_n18","title":"银杏秋诗","theme":"秋日街道","hair":"黑长直齐刘海","outfit":"驼色风衣、酒红丝巾、深色牛仔裤与棕靴","scene":"金黄银杏落叶街道","video":"video/chi_n18.mp4","desc":"金黄银杏叶落在她肩头，她拈起一缕长发，红唇浅笑，暖意漫过秋日长街。"},
+  {"file":"chi_n19","title":"夜色高定","theme":"黑色礼服","hair":"黑长直齐刘海","outfit":"黑色长袖缎面拖地礼服与金色手包","scene":"水晶灯下的大理石旋梯","video":"video/chi_n19.mp4","desc":"黑色缎面长裙随呼吸泛起微光，她手拿金色手包轻撩长发，宛如晚宴主角。"},
+  {"file":"chi_n20","title":"雪境红唇","theme":"雪景","hair":"黑长直齐刘海","outfit":"象牙白腰带大衣、灰围巾、黑手套与皮靴","scene":"落雪的城市花园","video":"video/chi_n20.mp4","desc":"白雪衬着象牙白大衣与红唇，她戴着手套轻拈发丝，在纷飞雪花中浅笑伫立。"}
  ]},
  {id:'su',name:'苏绾',en:'SU WAN',desc:'清丽温柔 · 古风写真',short:'古风清甜',accent:'#8fc6bd',photos:[
   {file:'jade',title:'西湖莲影',theme:'青绿汉服',hair:'青韵半束发',outfit:'青碧汉服',scene:'湖畔远山',video:'video/jade.mp4',desc:'手持莲花，湖风与远山构成温柔画卷'},
@@ -434,6 +479,27 @@ const MUSES=[
   {file:'su_red_cloak',title:'宫墙雪落',theme:'红斗篷汉服',hair:'古典半束发',outfit:'红金刺绣斗篷',scene:'雪后宫墙',desc:'红墙白雪与灯笼，手捧暖炉的冬日古风写真'},
   {file:'su_blue_hanfu',title:'荷塘清风',theme:'浅蓝宋制汉服',hair:'古典半束发',outfit:'浅蓝刺绣汉服',scene:'荷塘木桥',desc:'垂柳与荷塘，手持折扇的清雅夏日'},
   {file:'su_study',title:'墨韵书斋',theme:'粉色汉服',hair:'古典半束发',outfit:'粉白刺绣汉服',scene:'古典书斋',desc:'执笔欲书，茶烟与梅枝映在窗棂之间'}
+,
+  {"file":"su_n01","title":"西湖柳影","theme":"西湖汉服","hair":"黑长直齐刘海","outfit":"青白刺绣宋制汉服","scene":"西湖柳岸远山","video":"video/su_n01.mp4","desc":"湖柳与塔影之间，她执扇轻提衣袖，青碧汉服映着暮色，笑意温婉。"},
+  {"file":"su_n02","title":"紫竹伞下","theme":"紫竹伞","hair":"黑长直齐刘海半束发髻","outfit":"淡紫交领宽袖汉服","scene":"紫竹溪雾石径","video":"video/su_n02.mp4","desc":"白伞映着紫竹林，她轻触竹叶，雾色与衣袂一同安静下来。"},
+  {"file":"su_n03","title":"红墙听雪","theme":"红墙雪落","hair":"黑长直齐刘海古典盘髻","outfit":"红金刺绣冬款汉服","scene":"雪后宫墙红灯笼","video":"video/su_n03.mp4","desc":"雪落朱墙，她捧着暖炉浅笑，红金衣缘映出冬日里的温柔。"},
+  {"file":"su_n04","title":"荷塘清风","theme":"荷塘清风","hair":"黑长直齐刘海珍珠盘髻","outfit":"粉白刺绣齐胸汉服","scene":"荷塘木桥垂柳","video":"video/su_n04.mp4","desc":"团扇轻摇，荷塘风拂过柳丝与衣袖，她抬眼浅笑，恰似夏日清梦。"},
+  {"file":"su_n05","title":"桃枝映面","theme":"桃粉汉服","hair":"黑长直齐刘海半束髻","outfit":"桃粉刺绣交领汉服","scene":"桃林月洞门庭院","video":"video/su_n05.mp4","desc":"桃花落在月洞门前，她执扇掠发，桃粉衣裙与春光一同轻柔摇曳。"},
+  {"file":"su_n06","title":"书斋墨韵","theme":"书斋书法","hair":"黑长直齐刘海低盘髻木簪","outfit":"米粉梅花刺绣宋制汉服","scene":"窗棂书斋红木书案","video":"video/su_n06.mp4","desc":"窗光落在宣纸与笔锋上，她执笔抬眸，梅枝和茶香陪她留住一刻文思。"},
+  {"file":"su_n07","title":"灯影阑珊","theme":"灯会同款","hair":"黑长直齐刘海古典盘发","outfit":"青蓝米白描金汉服","scene":"夜宴灯会古庭红灯笼","video":"video/su_n07.mp4","desc":"万盏灯火里，她提着一盏暖光，青蓝衣袂与笑意都被夜色衬得温柔。"},
+  {"file":"su_n08","title":"梅园探春","theme":"梅园","hair":"黑长直齐刘海半束发珍珠饰","outfit":"白粉色梅枝刺绣汉服","scene":"梅园花径湖石","video":"video/su_n08.mp4","desc":"梅枝横斜，花雨落满衣摆，她一手轻拈花枝，一手执扇，含笑探春。"},
+  {"file":"su_n09","title":"竹影清风","theme":"竹林","hair":"黑长直齐刘海侧髻绿丝带","outfit":"青绿竹纹刺绣汉服","scene":"晨雾竹林石径","video":"video/su_n09.mp4","desc":"晨光穿过竹叶，她执扇立于青石小径，绿纱衣袖与薄雾轻轻浮动。"},
+  {"file":"su_n10","title":"茶室暖意","theme":"茶楼","hair":"黑长直齐刘海低盘发髻","outfit":"米白浅青刺绣汉服","scene":"中式茶楼雕花窗棂","video":"video/su_n10.mp4","desc":"午后茶楼光影温润，她双手捧茶，茶香与浅笑在木窗和雕屏之间缓缓散开。"},
+  {"file":"su_n11","title":"青瓷雅韵","theme":"旗袍青瓷","hair":"黑长直齐刘海低髻玉饰","outfit":"浅青刺绣长款旗袍","scene":"青瓷展厅雕花木屏","video":"video/su_n11.mp4","desc":"青瓷与绸缎泛着温润光泽，她抚瓶浅笑，将东方端庄收进一室静谧。"},
+  {"file":"su_n12","title":"雨巷伞影","theme":"江南雨巷","hair":"黑长直齐刘海侧辫浅蓝丝带","outfit":"雾蓝交领上衣月白绣花裙","scene":"江南雨巷青石板红灯笼","video":"video/su_n12.mp4","desc":"紫伞撑开一江烟雨，她轻提裙摆站在青石板上，眸色温柔，巷内灯笼朦胧。"},
+  {"file":"su_n13","title":"牡丹庭前","theme":"牡丹庭","hair":"黑长直齐刘海金饰盘发","outfit":"米白玫瑰金牡丹刺绣汉服","scene":"牡丹花丛古典庭院","video":"video/su_n13.mp4","desc":"暮色里牡丹盛开，她执扇轻触花瓣，金绣罗衣与花影相映，端庄又温柔。"},
+  {"file":"su_n14","title":"中秋月夕","theme":"中秋月下","hair":"黑长直齐刘海珍珠月饰盘髻","outfit":"米白藏蓝月影刺绣汉服","scene":"月下桂庭石案灯笼","video":"video/su_n14.mp4","desc":"满月升起，桂香满庭，她捧着小玉兔浅浅微笑，月光与灯辉落在月纹衣摆上。"},
+  {"file":"su_n15","title":"兰舟晨雾","theme":"兰舟","hair":"黑长直齐刘海双浅蓝丝带","outfit":"月白幽兰刺绣上袄浅蓝裙","scene":"西湖兰舟荷塘石拱桥","video":"video/su_n15.mp4","desc":"晨雾里的兰舟轻轻摇晃，她执扇凭栏，远处石桥与荷塘都融进一水青光。"},
+  {"file":"su_n16","title":"枫林晚照","theme":"枫林","hair":"黑长直齐刘海低盘髻金叶饰","outfit":"米白橙边枫叶纹汉服","scene":"红枫林古亭夕照","video":"video/su_n16.mp4","desc":"夕照穿过枫林，落叶在她身边轻旋，她执扇微笑，橙白衣袂染尽秋光。"},
+  {"file":"su_n17","title":"菊圃清秋","theme":"菊展","hair":"黑长直齐刘海半盘髻菊形发簪","outfit":"鹅黄菊纹上袄月白百褶裙","scene":"古典庭院菊展木格窗","video":"video/su_n17.mp4","desc":"秋色映着满庭菊香，她执扇驻足，抬手凝望花间，鹅黄衣装更显清丽。"},
+  {"file":"su_n18","title":"琴房知音","theme":"古琴房","hair":"黑长直齐刘海古典盘髻玉簪","outfit":"灰青兰草刺绣宋制汉服","scene":"古琴房书案山水立轴","video":"video/su_n18.mp4","desc":"一炷清香伴着古琴，她指尖轻落弦上，回眸浅笑，一室山水都静了下来。"},
+  {"file":"su_n19","title":"宋制日常","theme":"宋制日常","hair":"黑长直齐刘海木簪绿丝带半髻","outfit":"米白刺绣褙子茶绿内搭百褶裙","scene":"晨间庭院回廊桂花篮","video":"video/su_n19.mp4","desc":"晨光落进回廊，她执扇轻掠鬓发，素净宋制衣裙与桂花篮一同留住日常的温柔。"},
+  {"file":"su_n20","title":"红金华章","theme":"嫁衣风格红金礼服","hair":"黑长直齐刘海凤冠式金簪珠流苏","outfit":"正红高领凤穿牡丹金绣礼服","scene":"朱柱古典庭院回廊","video":"video/su_n20.mp4","desc":"红金凤纹庄重华丽，她执红团扇嫣然浅笑，珠流苏轻摇，尽显端庄典雅的古典气韵。"}
  ]},
  {id:'lan',name:'蓝汐',en:'LAN XI',desc:'蓝发灵动 · 多面时尚',short:'蓝发甜心',accent:'#83b9dc',photos:[
   {file:'blue',title:'复古水手',theme:'水手时装',hair:'冰蓝长直发',outfit:'水手领百褶裙',scene:'复古老爷车',video:'video/blue.mp4',desc:'蓝色长发与海军风，复古街头的俏皮瞬间'},
@@ -445,6 +511,27 @@ const MUSES=[
   {file:'lan_yacht',title:'金色码头',theme:'游艇假日',hair:'冰蓝长直发',outfit:'白缎衬衫深蓝长裤',scene:'游艇码头',video:'video/lan_yacht.mp4',desc:'夕阳、游艇与海风，干练又温柔的码头漫步'},
   {file:'lan_lantern',title:'灯影霓裳',theme:'紫银汉服',hair:'冰蓝长直发',outfit:'淡紫刺绣汉服',scene:'红灯笼庭院',video:'video/lan_lantern.mp4',desc:'红灯笼与紫银刺绣，夜色里的东方幻想'},
   {file:'lan_trench',title:'都市风行',theme:'驼色风衣',hair:'冰蓝长直发',outfit:'驼色风衣黑长裤',scene:'现代写字楼',video:'video/lan_trench.mp4',desc:'驼色风衣与棕色手袋，从容穿过城市街角'}
+,
+  {"file":"lan_n01","title":"海风取景","theme":"海边相机","hair":"冰蓝长直发齐刘海","outfit":"白色镂空连衣裙与浅蓝针织开衫","scene":"海边白色栏杆步道","video":"video/lan_n01.mp4","desc":"手捧复古相机，甜笑着撩起被海风拂乱的蓝发，身后是澄澈碧海。"},
+  {"file":"lan_n02","title":"书页微光","theme":"书店","hair":"冰蓝长直发齐刘海","outfit":"米白高领毛衣与灰蓝背带裙","scene":"木质书店落地窗边","video":"video/lan_n02.mp4","desc":"翻开书页后抬眼微笑，午后阳光掠过发梢，书架间满是安静的纸墨气息。"},
+  {"file":"lan_n03","title":"花房甜梦","theme":"花房","hair":"冰蓝长直发齐刘海","outfit":"浅绿碎花连衣裙与米白针织背心","scene":"阳光玻璃花房","video":"video/lan_n03.mp4","desc":"把粉色绣球轻轻贴近脸颊，另一手挽起蓝发，花房里的笑意比春光更明媚。"},
+  {"file":"lan_n04","title":"码头晴风","theme":"游艇码头","hair":"冰蓝长直发齐刘海","outfit":"海军领白衬衫与象牙白阔腿裤","scene":"游艇码头木栈道","video":"video/lan_n04.mp4","desc":"一手轻揽海风扬起的蓝发，一手牵着缆绳，游艇与波光映着明朗笑容。"},
+  {"file":"lan_n05","title":"灯月霓裳","theme":"灯会汉服","hair":"冰蓝长直发齐刘海与玉色发饰","outfit":"月白淡蓝银绣宽袖汉服","scene":"夜晚红灯笼庭院","video":"video/lan_n05.mp4","desc":"团扇半遮灯影，玉色发饰映着暖光，蓝发与银绣汉服在夜色里格外清雅。"},
+  {"file":"lan_n06","title":"秋日风衣","theme":"驼色风衣","hair":"冰蓝长直发齐刘海","outfit":"驼色长款风衣与深蓝西裤","scene":"秋日城市咖啡街角","video":"video/lan_n06.mp4","desc":"驼色风衣衬着冰蓝长发，手挽棕色小包，在街角露出明快甜美的笑容。"},
+  {"file":"lan_n07","title":"粉调甜心","theme":"粉毛衣","hair":"冰蓝长直发齐刘海","outfit":"粉色高领宽松毛衣与米白百褶裙","scene":"粉色甜品咖啡馆","video":"video/lan_n07.mp4","desc":"捧着草莓饮品轻轻歪头，柔软粉毛衣与蓝发相映，笑容甜得恰到好处。"},
+  {"file":"lan_n08","title":"紫田微风","theme":"薰衣草针织","hair":"冰蓝长直发齐刘海","outfit":"淡紫短袖针织衫与米白飘逸长裙","scene":"夕阳下的薰衣草花田","video":"video/lan_n08.mp4","desc":"手持草帽站在紫色花田间，轻轻挽起一缕蓝发，晚风扬起裙摆与花香。"},
+  {"file":"lan_n09","title":"青瓷茶韵","theme":"青瓷旗袍","hair":"冰蓝长直发齐刘海","outfit":"青瓷绿白菊刺绣旗袍","scene":"木格窗中式茶室","video":"video/lan_n09.mp4","desc":"手捧白瓷茶杯，轻整旗袍盘扣，青瓷色丝绸与蓝发共映一室清雅。"},
+  {"file":"lan_n10","title":"花巷放学路","theme":"水手服日常","hair":"冰蓝长直发齐刘海","outfit":"深蓝水手领针织上衣与白色百褶中裙","scene":"绿树成荫的花店街道","video":"video/lan_n10.mp4","desc":"背着奶油色小包站在花店旁，轻撩蓝发微笑，树影与自行车陪她走过晴朗日常。"},
+  {"file":"lan_n11","title":"街角拿铁","theme":"咖啡街角","hair":"冰蓝长直发齐刘海","outfit":"奶油白针织开衫与藏青波点连衣裙","scene":"欧式街角露天咖啡馆","video":"video/lan_n11.mp4","desc":"坐在晨光里端起拿铁，随手整理耳边蓝发，桌上的可颂与微笑都刚刚好。"},
+  {"file":"lan_n12","title":"湛蓝梦境","theme":"水族馆","hair":"冰蓝长直发齐刘海","outfit":"浅蓝高领毛衣与白色百褶裙","scene":"巨型水族箱前","video":"video/lan_n12.mp4","desc":"隔着玻璃望向游鱼，指尖轻掠耳边蓝发，水族馆的波光映着温柔笑容。"},
+  {"file":"lan_n13","title":"旋转甜蜜","theme":"游乐园","hair":"冰蓝长直发齐刘海","outfit":"浅蓝牛仔外套与米白毛衣、深蓝百褶裙","scene":"粉色旋转木马与摩天轮前","video":"video/lan_n13.mp4","desc":"举着粉色棉花糖站在旋转木马前，笑得像午后阳光一样明亮，随手撩起蓝发。"},
+  {"file":"lan_n14","title":"樱语蓝发","theme":"樱花","hair":"冰蓝长直发齐刘海","outfit":"淡紫针织开衫与白色碎花连衣裙","scene":"樱花盛开的公园小径","video":"video/lan_n14.mp4","desc":"轻扶樱枝、挽起耳边蓝发，飘落的粉色花瓣绕着她温柔甜美的笑颜。"},
+  {"file":"lan_n15","title":"雪日暖饮","theme":"雪景","hair":"冰蓝长直发齐刘海","outfit":"浅蓝羊毛大衣、白色围巾与米白毛衣","scene":"飘雪的松林公园","video":"video/lan_n15.mp4","desc":"双手捧着热饮站在雪里，白围巾围住甜美笑意，冰蓝长发与雪色融为一体。"},
+  {"file":"lan_n16","title":"白衣暖冬","theme":"白色针织","hair":"冰蓝长直发齐刘海","outfit":"白色粗线毛衣与浅蓝缎面半裙","scene":"白纱窗边的奶油色客厅","video":"video/lan_n16.mp4","desc":"坐在柔软沙发上，手边放着书与白郁金香，白毛衣衬得笑容更加恬静。"},
+  {"file":"lan_n17","title":"画布甜心","theme":"画室","hair":"冰蓝长直发齐刘海","outfit":"米白衬衫、浅蓝颜料围裙与象牙白长裤","scene":"明亮的窗边画室","video":"video/lan_n17.mp4","desc":"拿着画笔靠在画架旁，围裙上的斑斓颜料与灿烂笑容，都是创作里的亮色。"},
+  {"file":"lan_n18","title":"落日海岸","theme":"海边日落","hair":"冰蓝长直发齐刘海","outfit":"白色长袖长裙与浅蓝长丝巾","scene":"金色落日下的沙滩海岸","video":"video/lan_n18.mp4","desc":"浪花轻漫脚边，她挽起被海风扬起的蓝发，白裙与落日一起染上温柔金光。"},
+  {"file":"lan_n19","title":"天台蓝调","theme":"都市天台","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝西装外套、白丝质衬衫与象牙白阔腿裤","scene":"蓝调时刻的都市天台","video":"video/lan_n19.mp4","desc":"一手插袋、一手轻理蓝发，城市灯火与天台串灯映着她自信又甜美的微笑。"},
+  {"file":"lan_n20","title":"生日惊喜","theme":"生日礼物","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝长袖薄纱连衣裙","scene":"气球与暖色灯串装饰的生日房间","video":"video/lan_n20.mp4","desc":"捧着系有浅蓝丝带的礼物盒，在蛋糕、气球与灯串前露出幸福明亮的笑容。"}
  ]}
 ];
 // 当前版本只展示已成功生成的动态成片；未视频化的海报不进入奖池和图鉴。
@@ -512,15 +599,21 @@ function renderMuses(){
 function renderThumbs(){
  $('thumbs').innerHTML=currentMuse.photos.map((p,i)=>`
   <button class="thumb ${i===currentIndex?'active':''}" data-photo="${i}" aria-label="查看${p.title}">
-   <video src="${p.video}" poster="${thumb(p)}" muted loop playsinline preload="metadata" aria-label="${p.title}动态预览"></video><span>${p.title}</span>
+   <img src="${thumb(p)}" alt="" loading="lazy" decoding="async"><video data-preview="${p.video}" poster="${thumb(p)}" muted loop playsinline preload="none" aria-label="${p.title}动态预览"></video><span>${p.title}</span>
    <i class="seen ${seen.has(currentMuse.id+':'+p.file)?'on':''}"></i>
   </button>`).join('');
  document.querySelectorAll('[data-photo]').forEach(b=>{
   b.onclick=()=>showPhoto(+b.dataset.photo,{manual:true});
-  const v=b.querySelector('video');
-  b.addEventListener('mouseenter',()=>v.play().catch(()=>{}));
-  b.addEventListener('mouseleave',()=>{if(!b.classList.contains('active'))v.pause();});
-  if(b.classList.contains('active'))v.play().catch(()=>{});
+  const v=b.querySelector('video');let started=false;
+  const start=()=>{
+   if(!v.dataset.preview)return;
+   if(!started){v.src=v.dataset.preview;v.load();started=true;}
+   v.play().then(()=>v.classList.add('playing')).catch(()=>{});
+  };
+  const stop=()=>{v.pause();v.classList.remove('playing');};
+  b.addEventListener('mouseenter',start);b.addEventListener('mouseleave',stop);
+  b.addEventListener('touchstart',start,{passive:true});
+  if(b.classList.contains('active'))start();
  });
  updateSeen();
 }
@@ -698,17 +791,22 @@ $('scopeToggle').onclick=()=>{poolScope=poolScope==='all'?'muse':'all';updateSco
 function renderFilters(){
  $('filters').innerHTML=[{id:'all',name:'全部 '+ALL.length+' 段'},...MUSES.map(m=>({id:m.id,name:m.name}))].map(f=>
   `<button class="filter ${galleryFilter===f.id?'active':''}" data-filter="${f.id}">${f.name}</button>`).join('');
- document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{galleryFilter=b.dataset.filter;renderFilters();renderGallery();});
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{galleryFilter=b.dataset.filter;galleryVisible=12;renderFilters();renderGallery();});
 }
 function renderGallery(){
  const list=galleryFilter==='all'?ALL:ALL.filter(p=>p.muse.id===galleryFilter);
- $('galleryGrid').innerHTML=list.map(p=>`
+ const visible=list.slice(0,galleryVisible);
+ $('galleryGrid').innerHTML=visible.map(p=>`
   <button class="card" data-card="${p.muse.id}:${p.file}">
    <video src="${p.video}" poster="${thumb(p)}" muted loop playsinline preload="metadata" aria-label="${p.title}动态写真"></video>
    <span class="card-no">N°${String(p.index+1).padStart(2,'0')}</span>
    ${p.video?'<span class="live-tag">LIVE</span>':''}
    <span class="card-meta"><b>${p.title}</b><span>${p.muse.name} · ${p.theme}</span></span>
-  </button>`).join('');
+  </button>`).join('')+(list.length>visible.length?`<button class="load-more" id="loadMore">加载更多动态写真 · 已显示 ${visible.length}/${list.length}</button>`:'');
+ const more=$('loadMore');
+ if(more)more.onclick=()=>{
+  const grid=$('galleryGrid'),top=grid.scrollTop;galleryVisible+=12;renderGallery();grid.scrollTop=top;
+ };
  document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{
   const [id,file]=b.dataset.card.split(':');
   closeGallery();if(currentMuse.id!==id){currentMuse=MUSES.find(m=>m.id===id);renderMuses();}
@@ -717,15 +815,19 @@ function renderGallery(){
  });
  observeGalleryVideos();
 }
-let galleryObserver;
+let galleryObserver,galleryVisible=12;
 function observeGalleryVideos(){
  if(galleryObserver)galleryObserver.disconnect();
  galleryObserver=new IntersectionObserver(entries=>{
-  entries.forEach(en=>{const v=en.target;if(en.isIntersecting)v.play().catch(()=>{});else{v.pause();}});
- },{root:$('galleryGrid'),rootMargin:'120px'});
+  entries.forEach(en=>{
+   const v=en.target;
+   if(en.isIntersecting){v.play().catch(()=>{});}
+   else{v.pause();}
+  });
+ },{root:$('galleryGrid'),rootMargin:'100px'});
  document.querySelectorAll('.card video').forEach(v=>galleryObserver.observe(v));
 }
-function openGallery(){galleryFilter='all';renderFilters();renderGallery();$('galleryOverlay').classList.add('show');sfx('pop');}
+function openGallery(){galleryFilter='all';galleryVisible=12;renderFilters();renderGallery();$('galleryOverlay').classList.add('show');sfx('pop');}
 function closeGallery(){
  $('galleryOverlay').classList.remove('show');
  document.querySelectorAll('.card video').forEach(v=>v.pause());
