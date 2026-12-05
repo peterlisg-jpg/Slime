@@ -47,7 +47,7 @@ img{display:block;max-width:100%}
 .side-label{display:flex;align-items:center;justify-content:space-between;flex:none;height:20px}
 .side-label span{font-family:var(--serif);font-size:11px;letter-spacing:3px;color:var(--gold)}
 .side-label small{font-family:var(--num);font-size:9px;letter-spacing:1px;color:var(--faint)}
-.muse-grid{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:9px}
+.muse-grid{flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:9px}
 .muse{position:relative;min-height:0;display:flex;align-items:stretch;text-align:left;overflow:hidden;
   border:1px solid var(--line);border-radius:5px;background:var(--panel);transition:border-color .22s,background .22s}
 .muse:hover{border-color:var(--line2)}
@@ -267,7 +267,7 @@ img{display:block;max-width:100%}
   .icon-btn{width:30px;height:30px}
   .shell{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
   .roster{flex:none;display:block}.side-label{display:none}
-  .muse-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:59px;gap:5px;flex:none}
+  .muse-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:59px;gap:5px;flex:none}
   .muse{min-width:0;height:59px;border-radius:4px}
   .muse .ph{width:39px}.muse .meta{padding:5px 5px;gap:3px;justify-content:center}
   .muse .meta b{font-size:11px;letter-spacing:1px}.muse .meta span{display:none}.muse .meta small{font-size:8px}
@@ -392,7 +392,7 @@ img{display:block;max-width:100%}
   .reel-label{white-space:nowrap;letter-spacing:1px}
   .muse .meta small{font-size:8px;white-space:nowrap}
   .muse.active::before{display:block;top:8px;bottom:8px}
-  .control{top:260px;left:16px;right:auto;width:calc(var(--rail-w) - 32px);max-height:calc(100% - 276px);padding:12px;gap:9px}
+  .control{top:322px;left:16px;right:auto;width:calc(var(--rail-w) - 32px);max-height:calc(100% - 338px);padding:12px;gap:9px}
   .control .who{display:none}
   .stage-top{top:70px;left:calc(var(--rail-w) + 20px);right:22px}
   .score-float{top:72px;left:calc(var(--rail-w) + 20px)}
@@ -405,7 +405,7 @@ img{display:block;max-width:100%}
 }
 @media (min-width:901px) and (max-height:760px) and (min-aspect-ratio:5/6){
   .roster{top:58px}.muse{height:35px}.muse .ph{width:35px;height:35px}
-  .control{top:222px;max-height:calc(100% - 236px);padding:9px;gap:7px}
+  .control{top:270px;max-height:calc(100% - 284px);padding:9px;gap:7px}
   .control .photo-picker{display:none}
   .slot-machine{padding:7px}.reel-window{height:48px}.luck{padding:6px 9px}
   .pull{min-height:46px}.scope-toggle{font-size:7px}
@@ -471,9 +471,9 @@ img{display:block;max-width:100%}
 
   <main class="shell">
     <aside class="roster" aria-label="角色阵容">
-      <div class="side-label"><span>本轮阵容</span><small>04 MUSES</small></div>
+      <div class="side-label"><span>本轮阵容</span><small>05 MUSES</small></div>
       <div class="muse-grid" id="museGrid"></div>
-      <p class="roster-note">四位原创成年角色<br>全动态场景写真 · 无限畅抽</p>
+      <p class="roster-note">五位原创成年角色<br>全动态场景写真 · 无限畅抽</p>
     </aside>
 
     <section class="stage" id="stage" aria-label="当前写真">
@@ -678,7 +678,8 @@ const MUSES=[
   {"file":"lan_n18","title":"落日海岸","theme":"海边日落","hair":"冰蓝长直发齐刘海","outfit":"白色长袖长裙与浅蓝长丝巾","scene":"金色落日下的沙滩海岸","video":"video/lan_n18.mp4","desc":"浪花轻漫脚边，她挽起被海风扬起的蓝发，白裙与落日一起染上温柔金光。"},
   {"file":"lan_n19","title":"天台蓝调","theme":"都市天台","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝西装外套、白丝质衬衫与象牙白阔腿裤","scene":"蓝调时刻的都市天台","video":"video/lan_n19.mp4","desc":"一手插袋、一手轻理蓝发，城市灯火与天台串灯映着她自信又甜美的微笑。"},
   {"file":"lan_n20","title":"生日惊喜","theme":"生日礼物","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"浅蓝长袖薄纱连衣裙","scene":"气球与暖色灯串装饰的生日房间","video":"video/lan_n20.mp4","desc":"捧着系有浅蓝丝带的礼物盒，在蛋糕、气球与灯串前露出幸福明亮的笑容。"}
- ]}
+ ]},
+ {id:'man',name:'顾曼',en:'GU MAN',desc:'黑长直发 · 白羽晚宴',short:'白羽明艳',accent:'#d8b6c8',photos:[]}
 ];
 const SPECIAL_PHOTOS={
  lin:[
@@ -700,6 +701,11 @@ const SPECIAL_PHOTOS={
   {"file":"lan_s01","title":"蓝调游艇","theme":"宝蓝缎面礼服与游艇码头暮色","hair":"冰蓝长直发齐刘海与蓝宝石耳饰","outfit":"宝蓝色露肩缎面高开叉礼服与银色高跟凉鞋","scene":"暮色中的游艇码头木质栈桥","video":"video/lan_s01.mp4","desc":"她立于游艇旁轻撩冰蓝长发，宝蓝缎面与晚霞、灯火相映，缓缓侧身回眸，笑容明艳而从容。"},
   {"file":"lan_s02","title":"落日白裙","theme":"白色挂脖长裙与海边落日","hair":"冰蓝长直发齐刘海与珍珠耳饰","outfit":"白色挂脖式修身落地长裙","scene":"金色落日下的海边沙滩","video":"video/lan_s02.mp4","desc":"海浪轻漫沙滩，她一手轻提裙摆、一手撩起被海风扬起的蓝发，转身回眸时，白裙与笑意都染上落日金光。"},
   {"file":"lan_s03","title":"紫庭灯影","theme":"淡紫刺绣旗袍与中式灯会庭院","hair":"冰蓝长直发齐刘海与淡紫花朵发饰","outfit":"淡紫兰草蝴蝶刺绣现代旗袍","scene":"花灯与月洞门映照的中式庭院","video":"video/lan_s03.mp4","desc":"她手提一盏暖光小花灯，轻撩蓝发含笑而立，淡紫旗袍上的兰草与蝴蝶刺绣，在回廊灯影里更显清雅。"}
+ ],
+ man:[
+  {"file":"man_s01","title":"羽光白宴","theme":"白色高领无袖曳地晚礼服与暖米色贵宾廊","hair":"黑长直，一侧佩戴白色羽毛发夹，配珍珠耳坠","outfit":"白色无袖高领曳地晚礼服、含蓄侧开衩与白色高跟鞋","scene":"暖米色奢华休憩厅、象牙白沙发与柔和金色灯光","video":"video/man_s01.mp4","desc":"她端坐于象牙白沙发，轻掠鬓边长发，白裙与羽饰在暖光里更显优雅从容。"},
+  {"file":"man_s02","title":"璇阶夜影","theme":"黑色一字肩缎面曳地晚礼服与古典酒店旋梯","hair":"黑长直配白色羽毛发饰，钻石耳坠随浅笑轻摇","outfit":"黑色露肩缎面曳地晚礼服与黑色高跟鞋","scene":"水晶吊灯、金色扶手与大理石阶梯映衬的古典酒店","video":"video/man_s02.mp4","desc":"水晶灯映着缎面幽光，她手扶金阶轻理长发，转身浅笑，宛如夜色中沉静的星辰。"},
+  {"file":"man_s03","title":"绛屏金绣","theme":"深红旗袍式金绣晚礼裙与暖色中式雅室","hair":"黑长直缀白色羽毛与珍珠发饰，配珍珠耳坠","outfit":"深红高领长袖旗袍式曳地晚礼裙，饰有细腻金色花卉刺绣","scene":"中式雕花木屏、木质家具与暖黄台灯环绕的雅间","video":"video/man_s03.mp4","desc":"绛红裙上的金绣在灯影里流转，她轻拂发丝、含笑侧身，将东方韵味与端庄气度凝于一瞬。"}
  ]
 };
 MUSES.forEach(m=>m.photos.push(...(SPECIAL_PHOTOS[m.id]||[])));
