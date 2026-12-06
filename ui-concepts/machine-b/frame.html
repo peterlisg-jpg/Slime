@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <title>黑金实体机台 · 手机布局</title>
+  <link rel="stylesheet" href="concept.css">
+</head>
+<body>
+  <main id="concept" class="machine-root" data-concept data-layout="cabinet" aria-label="实体机台手机布局演示"></main>
+  <script>
+    const requested = new URLSearchParams(location.search).get('layout');
+    if (['cabinet','compact','immersive'].includes(requested)) document.querySelector('#concept').dataset.layout = requested;
+  </script>
+  <script src="concept.js"></script>
+</body>
+</html>
