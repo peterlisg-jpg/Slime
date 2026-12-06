@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0e">
+  <title>手机端机台布局概念</title>
+  <link rel="stylesheet" href="concept.css">
+</head>
+<body>
+  <main id="concept" data-concept data-layout="split" aria-label="手机端布局演示"></main>
+  <script>
+    const requested = new URLSearchParams(location.search).get('layout');
+    if (['split','floating','drawer'].includes(requested)) document.querySelector('#concept').dataset.layout = requested;
+  </script>
+  <script src="concept.js"></script>
+</body>
+</html>
