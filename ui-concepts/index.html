@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111216">
+  <title>女神衣橱 · UI 改版三方案</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111216;--panel:#191a20;--line:#34302a;--text:#f4efe6;--muted:#b7ad9d;--gold:#e5c98e;--gold-dark:#2b2418}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    .wrap{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:34px 0 56px}
+    header{padding:12px 0 28px;border-bottom:1px solid var(--line);margin-bottom:24px}
+    .eyebrow{margin:0 0 8px;color:var(--gold);font-size:12px;letter-spacing:.22em}
+    h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:clamp(28px,5vw,44px);font-weight:500;line-height:1.25;letter-spacing:.04em}
+    .intro{max-width:720px;margin:14px 0 0;color:var(--muted);font-size:15px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+    nav a{min-height:42px;display:inline-flex;align-items:center;padding:8px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--gold);font-size:14px;background:#17181d}
+    section{padding:28px 0 34px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+    section:last-of-type{border-bottom:0}
+    .section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+    .letter{flex:0 0 42px;height:42px;display:grid;place-items:center;border:1px solid #6d5936;border-radius:50%;color:var(--gold);font:22px Georgia,serif}
+    h2{margin:0;font-size:22px;line-height:1.4;font-weight:600;letter-spacing:.03em}
+    .subtitle{margin:3px 0 0;color:var(--gold);font-size:13px}
+    .description{margin:0 0 16px;color:var(--muted);font-size:14px}
+    .preview{display:block;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#090a0c;text-decoration:none}
+    .preview img{display:block;width:100%;height:auto}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:6px;background:var(--gold);color:#19150e;text-decoration:none;font-size:14px;font-weight:600}
+    .button.secondary{border:1px solid #554a38;background:transparent;color:var(--gold)}
+    .recommend{display:inline-block;margin-left:8px;padding:1px 8px;vertical-align:middle;border:1px solid #6d5936;border-radius:4px;color:var(--gold);font-size:11px;font-weight:400;letter-spacing:.08em}
+    footer{margin-top:20px;padding:20px;border-radius:8px;background:var(--gold-dark);color:#e8d7b4;font-size:14px}
+    footer strong{color:#ffe4ae;font-weight:600}
+    @media (min-width:800px){
+      .wrap{width:min(1180px,calc(100% - 64px));padding-top:48px}
+      header{margin-bottom:12px}
+      section{padding:36px 0 42px}
+      .description{max-width:850px;font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">女神衣橱 · UI DIRECTIONS</p>
+      <h1>主界面改版三方案</h1>
+      <p class="intro">三版均保留人物展示、角色切换、三列转轮、评分和 PULL。点击概念图可查看原图，再选择希望实施的方向。</p>
+      <nav aria-label="方案导航">
+        <a href="#a">A · 沉浸画册</a>
+        <a href="#b">B · 实体机台</a>
+        <a href="#c">C · 收藏图册</a>
+      </nav>
+    </header>
+
+    <section id="a">
+      <div class="section-head">
+        <span class="letter">A</span>
+        <div>
+          <h2>沉浸画册型<span class="recommend">推荐结合 C 的缩略图</span></h2>
+          <p class="subtitle">人物优先 · 最少遮挡 · 杂志感</p>
+        </div>
+      </div>
+      <p class="description">全屏写真人像搭配场景背景，角色头像收至顶部或底部；转轮默认折叠为穿搭详情，PULL 保持醒目。适合突出人物和写真氛围。</p>
+      <a class="preview" href="a-immersive.jpg" target="_blank" rel="noopener" aria-label="打开方案 A 原图">
+        <img src="a-immersive.jpg" alt="方案 A 沉浸画册型的桌面与手机布局概念图" width="2560" height="1440" loading="eager">
+      </a>
+      <div class="actions">
+        <a class="button" href="a-immersive.jpg" target="_blank" rel="noopener">打开 A 原图</a>
+      </div>
+    </section>
+
+    <section id="b">
+      <div class="section-head">
+        <span class="letter">B</span>
+        <div>
+          <h2>实体机台型</h2>
+          <p class="subtitle">玩法优先 · 转轮清晰 · 强操作感</p>
+        </div>
+      </div>
+      <p class="description">桌面使用固定左侧控制台，手机改为人物上方展示、下方横向三转轮和宽 PULL。抽奖过程与结果最直观，但控制台占用空间相对更多。</p>
+      <a class="preview" href="b-slot-machine.jpg" target="_blank" rel="noopener" aria-label="打开方案 B 原图">
+        <img src="b-slot-machine.jpg" alt="方案 B 实体机台型的桌面与手机布局概念图" width="2560" height="1440" loading="lazy">
+      </a>
+      <div class="actions">
+        <a class="button" href="b-slot-machine.jpg" target="_blank" rel="noopener">打开 B 原图</a>
+        <a class="button secondary" href="machine-b/frame.html?layout=cabinet">体验 B1 · 经典纵柜</a>
+        <a class="button secondary" href="machine-b/frame.html?layout=compact">体验 B2 · 评级侧塔</a>
+        <a class="button secondary" href="machine-b/frame.html?layout=immersive">体验 B3 · 全屏悬浮</a>
+      </div>
+    </section>
+
+    <section id="c">
+      <div class="section-head">
+        <span class="letter">C</span>
+        <div>
+          <h2>收藏图册型</h2>
+          <p class="subtitle">选片优先 · 缩略图导航 · 适合大卡池</p>
+        </div>
+      </div>
+      <p class="description">顶部角色标签，中间大图，搭配右侧或底部写真缩略图；底部集中展示转轮摘要、评分和 PULL。方便浏览与直接选择 109 段造型。</p>
+      <a class="preview" href="c-collection.jpg" target="_blank" rel="noopener" aria-label="打开方案 C 原图">
+        <img src="c-collection.jpg" alt="方案 C 收藏图册型的桌面与手机布局概念图" width="2560" height="1440" loading="lazy">
+      </a>
+      <div class="actions">
+        <a class="button" href="c-collection.jpg" target="_blank" rel="noopener">打开 C 原图</a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>建议：</strong>优先选择 A，并加入 C 的横向缩略图条，兼顾人物展示与快速选片；如果更重视拉杆玩法，则选择 B。概念图仅表达布局方向，人物为示意形象。
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c0f">
+  <title>黑金实体机台 · 手机端三版布局</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0c0f;--card:#16171b;--line:#4b3e29;--gold:#ddc084;--bright:#f5e2b3;--text:#f5efe5;--muted:#b8ac99}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#201b12,#0b0c0f 45%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}a{color:inherit}.wrap{width:min(1180px,calc(100% - 28px));margin:0 auto;padding:30px 0 48px}header{padding:8px 2px 24px;border-bottom:1px solid var(--line);margin-bottom:22px}.eyebrow{margin:0 0 8px;color:var(--gold);font-size:11px;letter-spacing:.18em}h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:clamp(27px,5vw,42px);font-weight:500;line-height:1.3}.intro{max-width:800px;margin:12px 0 0;color:var(--muted);font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}nav a{display:inline-flex;min-height:42px;align-items:center;padding:7px 15px;border:1px solid var(--line);color:var(--gold);text-decoration:none;font-size:13px}.grid{display:grid;gap:18px}.option{min-width:0;padding:14px;border:1px solid var(--line);background:linear-gradient(145deg,#1d1d21,#111216);box-shadow:inset 0 0 0 2px #090a0c}.option-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.letter{flex:0 0 38px;height:38px;display:grid;place-items:center;border:1px solid #8b6c38;transform:rotate(45deg);color:var(--gold);font:21px Georgia,serif}.letter span{transform:rotate(-45deg)}h2{margin:0;font-size:19px;line-height:1.45;font-weight:600}.tagline{margin:2px 0 0;color:var(--gold);font-size:12px}.desc{margin:0 0 14px;color:var(--muted);font-size:13px;min-height:44px}.preview{display:block;overflow:hidden;border:1px solid #66512e;background:#08090b}.preview img{display:block;width:100%;height:auto}.button{display:flex;min-height:48px;align-items:center;justify-content:center;margin-top:12px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);background:linear-gradient(180deg,#f3dfaa,#c7a45f);color:#1b150c;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.08em}.note{padding:16px 18px;margin-top:20px;border:1px solid #66512e;background:#211b11;color:#e6d5b5;font-size:13px}.note strong{color:var(--bright)}
+    @media(min-width:900px){.wrap{width:min(1240px,calc(100% - 56px));padding-top:42px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.option{padding:18px}.desc{font-size:14px}.preview img{max-height:680px;object-fit:cover;object-position:top}.note{font-size:14px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">THE ATELIER SLOT · MECHANICAL CABINET</p>
+    <h1>黑金实体机台 · 手机端三版布局</h1>
+    <p class="intro">这版保留参考方案 B 的核心机台语言：金属包边、铆钉、三个圆形机械滚轮、独立评级铭牌和金色 PULL。三版均可切换角色并点击 PULL；图片仅用于布局演示。</p>
+    <nav><a href="#b1">B1 · 经典纵柜</a><a href="#b2">B2 · 评级侧塔</a><a href="#b3">B3 · 全屏悬浮</a></nav>
+  </header>
+  <div class="grid">
+    <section class="option" id="b1">
+      <div class="option-head"><span class="letter"><span>1</span></span><div><h2>经典纵柜</h2><p class="tagline">评级窗在上 · 完整机台比例</p></div></div>
+      <p class="desc">人物灯箱、横向评级牌、三滚轮和拉杆自上而下排列，最接近原方案 B 的整机结构。机台感最强，人物区域高度适中。</p>
+      <a class="preview" href="frame.html?layout=cabinet"><img src="previews/cabinet.jpg" alt="B1 经典纵柜手机布局"></a>
+      <a class="button" href="frame.html?layout=cabinet">体验 B1 · 经典纵柜</a>
+    </section>
+    <section class="option" id="b2">
+      <div class="option-head"><span class="letter"><span>2</span></span><div><h2>评级侧塔</h2><p class="tagline">评级移至左侧 · 人物更高</p></div></div>
+      <p class="desc">评分与等级改成左侧竖向金属塔，给人物灯箱让出约 45px 高度；三滚轮、PULL 和角色选择仍完整保留。</p>
+      <a class="preview" href="frame.html?layout=compact"><img src="previews/compact.jpg" alt="B2 评级侧塔手机布局"></a>
+      <a class="button" href="frame.html?layout=compact">体验 B2 · 评级侧塔</a>
+    </section>
+    <section class="option" id="b3">
+      <div class="option-head"><span class="letter"><span>3</span></span><div><h2>全屏悬浮</h2><p class="tagline">人物最大化 · 机械控制台叠加</p></div></div>
+      <p class="desc">人物铺满屏幕，圆形滚轮、评级牌和 PULL 组成底部悬浮机台。写真氛围最强，但下半身会被控制台遮挡更多。</p>
+      <a class="preview" href="frame.html?layout=immersive"><img src="previews/immersive.jpg" alt="B3 全屏悬浮手机布局"></a>
+      <a class="button" href="frame.html?layout=immersive">体验 B3 · 全屏悬浮</a>
+    </section>
+  </div>
+  <aside class="note"><strong>选择建议：</strong>要最正统的机台选 B1；希望人物更大、信息排布更紧凑选 B2；希望写真占比和沉浸感优先选 B3。已检查 390×844 与 360×640，三版均无横向溢出，PULL 完整可见。</aside>
+</main>
+</body>
+</html>
